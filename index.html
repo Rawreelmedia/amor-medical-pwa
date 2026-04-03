@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0d1117">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Amor Medical">
+    <title>Amor Medical EMR</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- App Shell -->
+    <div class="app-shell">
+        <!-- Left Sidebar Toggle (Mobile) -->
+        <button class="toggle-left" id="toggleLeft">☰</button>
+        
+        <!-- Overlay -->
+        <div class="overlay" id="overlay"></div>
+        
+        <!-- LEFT SIDEBAR - Main Navigation -->
+        <nav class="left-sidebar" id="leftSidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">💊</span>
+                    <span class="logo-text">Amor Medical</span>
+                </div>
+                <button class="close-btn mobile-only" id="closeLeft">×</button>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-item active" data-view="dashboard">
+                    <span class="icon">🏠</span>
+                    <span class="label">Dashboard</span>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <h3>Clinical</h3>
+                <div class="nav-item" data-view="patients">
+                    <span class="icon">👥</span>
+                    <span class="label">Patients</span>
+                    <span class="badge">127</span>
+                </div>
+                <div class="nav-item" data-view="appointments">
+                    <span class="icon">📅</span>
+                    <span class="label">Appointments</span>
+                    <span class="badge hot">8</span>
+                </div>
+                <div class="nav-item" data-view="inbox">
+                    <span class="icon">📥</span>
+                    <span class="label">Inbox</span>
+                    <span class="badge">3</span>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <h3>Tools</h3>
+                <div class="nav-item" data-view="endocalc">
+                    <span class="icon">🧮</span>
+                    <span class="label">EndoCalc</span>
+                    <span class="badge">41</span>
+                </div>
+                <div class="nav-item" data-view="templates">
+                    <span class="icon">📝</span>
+                    <span class="label">Note Templates</span>
+                </div>
+                <div class="nav-item" data-view="prescribe">
+                    <span class="icon">💊</span>
+                    <span class="label">E-Prescribe</span>
+                </div>
+                <div class="nav-item" data-view="labs">
+                    <span class="icon">🔬</span>
+                    <span class="label">Lab Orders</span>
+                </div>
+            </div>
+            
+            <div class="nav-section">
+                <h3>Practice</h3>
+                <div class="nav-item" data-view="billing">
+                    <span class="icon">💰</span>
+                    <span class="label">Billing & CPT</span>
+                </div>
+                <div class="nav-item" data-view="reports">
+                    <span class="icon">📊</span>
+                    <span class="label">Reports</span>
+                </div>
+                <div class="nav-item" data-view="settings">
+                    <span class="icon">⚙️</span>
+                    <span class="label">Settings</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="avatar">RG</div>
+                    <div class="user-details">
+                        <span class="name">Dr. Gonzalez</span>
+                        <span class="role">Endocrinology</span>
+                    </div>
+                </div>
+                <p class="version">v2.0.0 · Built by Ashley 🌿</p>
+            </div>
+        </nav>
+        
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content" id="mainContent">
+            
+            <!-- ==================== DASHBOARD VIEW ==================== -->
+            <section class="view active" id="view-dashboard">
+                <header class="view-header">
+                    <div class="header-content">
+                        <h1>Good afternoon, Dr. Gonzalez</h1>
+                        <p class="subtitle">Sunday, March 23, 2026</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="showView('patients'); openNewPatient()">
+                            <span>➕</span> New Patient
+                        </button>
+                    </div>
+                </header>
+                
+                <div class="dashboard-grid">
+                    <!-- Today's Schedule Card -->
+                    <div class="card card-large">
+                        <div class="card-header">
+                            <h3>📅 Today's Schedule</h3>
+                            <a href="#" onclick="showView('appointments')" class="link">View All →</a>
+                        </div>
+                        <div class="schedule-list">
+                            <div class="schedule-item clickable" onclick="openPatientFromSchedule('maria-santos')">
+                                <div class="time">9:00 AM</div>
+                                <div class="patient-info">
+                                    <strong>Maria Santos</strong>
+                                    <span class="visit-type">Diabetes Follow-up</span>
+                                </div>
+                                <div class="status status-checked-in">Checked In</div>
+                            </div>
+                            <div class="schedule-item clickable" onclick="openPatientFromSchedule('james-chen')">
+                                <div class="time">9:30 AM</div>
+                                <div class="patient-info">
+                                    <strong>James Chen</strong>
+                                    <span class="visit-type">Thyroid Consult</span>
+                                </div>
+                                <div class="status status-scheduled">Scheduled</div>
+                            </div>
+                            <div class="schedule-item clickable" onclick="openPatientFromSchedule('ana-rodriguez')">
+                                <div class="time">10:00 AM</div>
+                                <div class="patient-info">
+                                    <strong>Ana Rodriguez</strong>
+                                    <span class="visit-type">New Patient - PCOS</span>
+                                </div>
+                                <div class="status status-new">New</div>
+                            </div>
+                            <div class="schedule-item clickable" onclick="openPatientFromSchedule('robert-kim')">
+                                <div class="time">10:45 AM</div>
+                                <div class="patient-info">
+                                    <strong>Robert Kim</strong>
+                                    <span class="visit-type">Osteoporosis Review</span>
+                                </div>
+                                <div class="status status-scheduled">Scheduled</div>
+                            </div>
+                            <div class="schedule-item clickable" onclick="openPatientFromSchedule('lisa-johnson')">
+                                <div class="time">11:30 AM</div>
+                                <div class="patient-info">
+                                    <strong>Lisa Johnson</strong>
+                                    <span class="visit-type">Adrenal Follow-up</span>
+                                </div>
+                                <div class="status status-scheduled">Scheduled</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Stats -->
+                    <div class="card stats-card">
+                        <h3>📊 Today</h3>
+                        <div class="stat-grid">
+                            <div class="stat" onclick="showView('appointments')">
+                                <span class="stat-number">8</span>
+                                <span class="stat-label">Appointments</span>
+                            </div>
+                            <div class="stat" onclick="showView('inbox')">
+                                <span class="stat-number">3</span>
+                                <span class="stat-label">Pending Results</span>
+                            </div>
+                            <div class="stat" onclick="showView('inbox')">
+                                <span class="stat-number">5</span>
+                                <span class="stat-label">Messages</span>
+                            </div>
+                            <div class="stat" onclick="showView('prescribe')">
+                                <span class="stat-number">2</span>
+                                <span class="stat-label">Rx Refills</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="card">
+                        <h3>⚡ Quick Actions</h3>
+                        <div class="quick-actions">
+                            <button class="action-btn" onclick="showView('endocalc')">
+                                <span class="action-icon">🧮</span>
+                                <span>Calculator</span>
+                            </button>
+                            <button class="action-btn" onclick="showView('templates')">
+                                <span class="action-icon">📝</span>
+                                <span>New Note</span>
+                            </button>
+                            <button class="action-btn" onclick="showView('prescribe')">
+                                <span class="action-icon">💊</span>
+                                <span>Prescribe</span>
+                            </button>
+                            <button class="action-btn" onclick="showView('labs')">
+                                <span class="action-icon">🔬</span>
+                                <span>Order Labs</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Alerts Card -->
+                    <div class="card alerts-card">
+                        <h3>🔔 Alerts</h3>
+                        <div class="alert-list">
+                            <div class="alert alert-critical" onclick="openPatientFromAlert('maria-santos')">
+                                <span class="alert-icon">⚠️</span>
+                                <div class="alert-content">
+                                    <strong>Critical A1C Result</strong>
+                                    <p>Maria Santos - A1C 9.8% (prev 7.2%)</p>
+                                </div>
+                            </div>
+                            <div class="alert alert-warning" onclick="showView('inbox')">
+                                <span class="alert-icon">📋</span>
+                                <div class="alert-content">
+                                    <strong>Prior Auth Required</strong>
+                                    <p>Ozempic for James Chen</p>
+                                </div>
+                            </div>
+                            <div class="alert alert-info" onclick="showView('inbox')">
+                                <span class="alert-icon">💬</span>
+                                <div class="alert-content">
+                                    <strong>Patient Message</strong>
+                                    <p>Ana Rodriguez - Question about medication</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ==================== PATIENTS VIEW ==================== -->
+            <section class="view" id="view-patients">
+                <header class="view-header">
+                    <div class="header-content">
+                        <h1>👥 Patients</h1>
+                        <p class="subtitle">127 active patients</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <input type="text" id="patientSearch" placeholder="Search patients..." oninput="filterPatients()">
+                        </div>
+                        <button class="btn btn-primary" onclick="openNewPatient()">
+                            <span>➕</span> New Patient
+                        </button>
+                    </div>
+                </header>
+                
+                <!-- Patient Filters -->
+                <div class="filter-bar">
+                    <button class="filter-btn active" data-filter="all">All (127)</button>
+                    <button class="filter-btn" data-filter="diabetes">Diabetes (42)</button>
+                    <button class="filter-btn" data-filter="thyroid">Thyroid (35)</button>
+                    <button class="filter-btn" data-filter="pcos">PCOS (18)</button>
+                    <button class="filter-btn" data-filter="osteo">Osteoporosis (15)</button>
+                    <button class="filter-btn" data-filter="other">Other (17)</button>
+                </div>
+                
+                <!-- Patient List -->
+                <div class="patient-list" id="patientList">
+                    <!-- Patients populated by JS -->
+                </div>
+            </section>
+            
+            <!-- ==================== PATIENT CHART VIEW ==================== -->
+            <section class="view" id="view-patient-chart">
+                <header class="view-header patient-chart-header">
+                    <button class="btn btn-back" onclick="showView('patients')">← Back</button>
+                    <div class="patient-header-info">
+                        <div class="patient-avatar" id="chartPatientAvatar">MS</div>
+                        <div class="patient-header-details">
+                            <h1 id="chartPatientName">Maria Santos</h1>
+                            <p class="subtitle" id="chartPatientMeta">DOB: 05/12/1965 (58F) · MRN: 100234</p>
+                        </div>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" onclick="openNoteForPatient()">📝 New Note</button>
+                        <button class="btn btn-secondary" onclick="openPrescribeForPatient()">💊 Prescribe</button>
+                        <button class="btn btn-primary" onclick="openLabOrder()">🔬 Order Labs</button>
+                    </div>
+                </header>
+                
+                <!-- Chart Tabs -->
+                <div class="chart-tabs">
+                    <button class="chart-tab active" data-tab="overview">Overview</button>
+                    <button class="chart-tab" data-tab="vitals">Vitals</button>
+                    <button class="chart-tab" data-tab="labs">Labs</button>
+                    <button class="chart-tab" data-tab="meds">Medications</button>
+                    <button class="chart-tab" data-tab="notes">Notes</button>
+                    <button class="chart-tab" data-tab="documents">Documents</button>
+                    <button class="chart-tab" data-tab="billing">Billing</button>
+                </div>
+                
+                <!-- Chart Content -->
+                <div class="chart-content">
+                    <!-- Overview Tab -->
+                    <div class="chart-tab-content active" id="tab-overview">
+                        <div class="chart-grid">
+                            <div class="chart-card">
+                                <h4>📋 Demographics</h4>
+                                <div class="info-grid">
+                                    <div class="info-row">
+                                        <span class="info-label">Name</span>
+                                        <span class="info-value" id="patientFullName">Maria Elena Santos</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">DOB</span>
+                                        <span class="info-value">May 12, 1965 (58 years)</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Sex</span>
+                                        <span class="info-value">Female</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Phone</span>
+                                        <span class="info-value">(305) 555-0142</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Email</span>
+                                        <span class="info-value">msantos@email.com</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Address</span>
+                                        <span class="info-value">1234 Coral Way, Miami FL 33145</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Insurance</span>
+                                        <span class="info-value">Blue Cross PPO</span>
+                                    </div>
+                                </div>
+                                <button class="btn btn-small" onclick="editDemographics()">Edit</button>
+                            </div>
+                            
+                            <div class="chart-card">
+                                <h4>🏥 Active Diagnoses</h4>
+                                <ul class="diagnosis-list">
+                                    <li><span class="icd">E11.65</span> Type 2 DM with hyperglycemia</li>
+                                    <li><span class="icd">E78.0</span> Hyperlipidemia</li>
+                                    <li><span class="icd">I10</span> Essential hypertension</li>
+                                    <li><span class="icd">E66.01</span> Obesity, BMI 35-39.9</li>
+                                </ul>
+                                <button class="btn btn-small" onclick="manageDiagnoses()">Manage</button>
+                            </div>
+                            
+                            <div class="chart-card">
+                                <h4>💊 Current Medications</h4>
+                                <ul class="med-list">
+                                    <li>
+                                        <strong>Metformin 1000mg</strong>
+                                        <span>BID with meals</span>
+                                    </li>
+                                    <li>
+                                        <strong>Ozempic 1mg</strong>
+                                        <span>Weekly injection</span>
+                                    </li>
+                                    <li>
+                                        <strong>Lisinopril 20mg</strong>
+                                        <span>Daily</span>
+                                    </li>
+                                    <li>
+                                        <strong>Atorvastatin 40mg</strong>
+                                        <span>QHS</span>
+                                    </li>
+                                </ul>
+                                <button class="btn btn-small" onclick="showChartTab('meds')">View All</button>
+                            </div>
+                            
+                            <div class="chart-card">
+                                <h4>📊 Recent Labs</h4>
+                                <div class="lab-summary">
+                                    <div class="lab-item critical">
+                                        <span class="lab-name">A1C</span>
+                                        <span class="lab-value">9.8%</span>
+                                        <span class="lab-date">3/20/26</span>
+                                    </div>
+                                    <div class="lab-item normal">
+                                        <span class="lab-name">TSH</span>
+                                        <span class="lab-value">2.1</span>
+                                        <span class="lab-date">3/20/26</span>
+                                    </div>
+                                    <div class="lab-item high">
+                                        <span class="lab-name">LDL</span>
+                                        <span class="lab-value">145</span>
+                                        <span class="lab-date">3/20/26</span>
+                                    </div>
+                                    <div class="lab-item normal">
+                                        <span class="lab-name">Creatinine</span>
+                                        <span class="lab-value">0.9</span>
+                                        <span class="lab-date">3/20/26</span>
+                                    </div>
+                                </div>
+                                <button class="btn btn-small" onclick="showChartTab('labs')">View All</button>
+                            </div>
+                            
+                            <div class="chart-card card-wide">
+                                <h4>📈 A1C Trend</h4>
+                                <canvas id="a1cChart" height="150"></canvas>
+                            </div>
+                            
+                            <div class="chart-card">
+                                <h4>📝 Last Visit</h4>
+                                <div class="visit-summary">
+                                    <p class="visit-date">March 10, 2026</p>
+                                    <p class="visit-type">Diabetes Follow-up</p>
+                                    <p class="visit-notes">Patient reports increased thirst and urination over past 2 weeks. A1C significantly elevated from prior. Discussed diet compliance - admits to holiday indulgences. Increased Ozempic from 0.5mg to 1mg weekly. Reinforced diet education.</p>
+                                </div>
+                                <button class="btn btn-small" onclick="showChartTab('notes')">View All Notes</button>
+                            </div>
+                            
+                            <div class="chart-card">
+                                <h4>📅 Upcoming</h4>
+                                <div class="upcoming-list">
+                                    <div class="upcoming-item">
+                                        <span class="upcoming-date">Today 9:00 AM</span>
+                                        <span class="upcoming-type">Follow-up Visit</span>
+                                    </div>
+                                    <div class="upcoming-item">
+                                        <span class="upcoming-date">Apr 23, 2026</span>
+                                        <span class="upcoming-type">Labs Due (A1C, CMP)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Vitals Tab -->
+                    <div class="chart-tab-content" id="tab-vitals">
+                        <div class="vitals-entry">
+                            <h4>📏 Record New Vitals</h4>
+                            <div class="vitals-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>BP Systolic</label>
+                                        <input type="number" placeholder="120" id="vitalBpSys">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>BP Diastolic</label>
+                                        <input type="number" placeholder="80" id="vitalBpDia">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Heart Rate</label>
+                                        <input type="number" placeholder="72" id="vitalHr">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Weight (lbs)</label>
+                                        <input type="number" placeholder="180" id="vitalWeight">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Height (in)</label>
+                                        <input type="number" placeholder="64" id="vitalHeight">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>BMI</label>
+                                        <input type="text" readonly id="vitalBmi" placeholder="Auto">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Temp (°F)</label>
+                                        <input type="number" step="0.1" placeholder="98.6" id="vitalTemp">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>SpO2 (%)</label>
+                                        <input type="number" placeholder="98" id="vitalO2">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Glucose (mg/dL)</label>
+                                        <input type="number" placeholder="120" id="vitalGlucose">
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary" onclick="saveVitals()">💾 Save Vitals</button>
+                            </div>
+                        </div>
+                        
+                        <h4>📊 Vitals History</h4>
+                        <div class="vitals-table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>BP</th>
+                                        <th>HR</th>
+                                        <th>Weight</th>
+                                        <th>BMI</th>
+                                        <th>Temp</th>
+                                        <th>SpO2</th>
+                                        <th>Glucose</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>3/23/26</td>
+                                        <td class="high">142/88</td>
+                                        <td>78</td>
+                                        <td>198</td>
+                                        <td class="high">34.0</td>
+                                        <td>98.4</td>
+                                        <td>97</td>
+                                        <td class="high">186</td>
+                                    </tr>
+                                    <tr>
+                                        <td>3/10/26</td>
+                                        <td class="high">138/86</td>
+                                        <td>76</td>
+                                        <td>196</td>
+                                        <td class="high">33.6</td>
+                                        <td>98.6</td>
+                                        <td>98</td>
+                                        <td class="high">172</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2/15/26</td>
+                                        <td>132/82</td>
+                                        <td>72</td>
+                                        <td>192</td>
+                                        <td class="high">32.9</td>
+                                        <td>98.2</td>
+                                        <td>98</td>
+                                        <td>145</td>
+                                    </tr>
+                                    <tr>
+                                        <td>1/20/26</td>
+                                        <td>128/80</td>
+                                        <td>74</td>
+                                        <td>188</td>
+                                        <td class="high">32.3</td>
+                                        <td>98.6</td>
+                                        <td>99</td>
+                                        <td>132</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <h4>📈 Weight Trend</h4>
+                        <canvas id="weightChart" height="200"></canvas>
+                    </div>
+                    
+                    <!-- Labs Tab -->
+                    <div class="chart-tab-content" id="tab-labs">
+                        <div class="labs-actions">
+                            <button class="btn btn-primary" onclick="openLabOrder()">🔬 Order New Labs</button>
+                            <button class="btn btn-secondary" onclick="enterLabResults()">📝 Enter Results</button>
+                        </div>
+                        
+                        <h4>🔬 Lab Results</h4>
+                        <div class="lab-panels">
+                            <div class="lab-panel">
+                                <div class="panel-header" onclick="toggleLabPanel(this)">
+                                    <span class="panel-date">March 20, 2026</span>
+                                    <span class="panel-name">Diabetes Panel + Lipids</span>
+                                    <span class="panel-toggle">▼</span>
+                                </div>
+                                <div class="panel-content">
+                                    <table class="lab-table">
+                                        <tr>
+                                            <td>Hemoglobin A1C</td>
+                                            <td class="critical">9.8%</td>
+                                            <td>4.0-5.6%</td>
+                                            <td>↑ Critical</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Fasting Glucose</td>
+                                            <td class="high">186 mg/dL</td>
+                                            <td>70-100 mg/dL</td>
+                                            <td>↑ High</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Total Cholesterol</td>
+                                            <td class="high">232 mg/dL</td>
+                                            <td>&lt;200 mg/dL</td>
+                                            <td>↑ High</td>
+                                        </tr>
+                                        <tr>
+                                            <td>LDL Cholesterol</td>
+                                            <td class="high">145 mg/dL</td>
+                                            <td>&lt;100 mg/dL</td>
+                                            <td>↑ High</td>
+                                        </tr>
+                                        <tr>
+                                            <td>HDL Cholesterol</td>
+                                            <td>48 mg/dL</td>
+                                            <td>>40 mg/dL</td>
+                                            <td>Normal</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Triglycerides</td>
+                                            <td class="high">195 mg/dL</td>
+                                            <td>&lt;150 mg/dL</td>
+                                            <td>↑ High</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Creatinine</td>
+                                            <td>0.9 mg/dL</td>
+                                            <td>0.6-1.2 mg/dL</td>
+                                            <td>Normal</td>
+                                        </tr>
+                                        <tr>
+                                            <td>eGFR</td>
+                                            <td>82 mL/min</td>
+                                            <td>>60 mL/min</td>
+                                            <td>Normal</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <div class="lab-panel">
+                                <div class="panel-header" onclick="toggleLabPanel(this)">
+                                    <span class="panel-date">December 15, 2025</span>
+                                    <span class="panel-name">Diabetes Panel + Thyroid</span>
+                                    <span class="panel-toggle">▶</span>
+                                </div>
+                                <div class="panel-content collapsed">
+                                    <table class="lab-table">
+                                        <tr>
+                                            <td>Hemoglobin A1C</td>
+                                            <td>7.2%</td>
+                                            <td>4.0-5.6%</td>
+                                            <td>↑ High</td>
+                                        </tr>
+                                        <tr>
+                                            <td>TSH</td>
+                                            <td>2.1 mIU/L</td>
+                                            <td>0.4-4.0 mIU/L</td>
+                                            <td>Normal</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h4>📈 A1C History</h4>
+                        <canvas id="labTrendChart" height="200"></canvas>
+                    </div>
+                    
+                    <!-- Medications Tab -->
+                    <div class="chart-tab-content" id="tab-meds">
+                        <div class="meds-actions">
+                            <button class="btn btn-primary" onclick="openPrescribeForPatient()">💊 New Prescription</button>
+                            <button class="btn btn-secondary" onclick="refillMedication()">🔄 Refill</button>
+                        </div>
+                        
+                        <h4>💊 Active Medications</h4>
+                        <div class="meds-list">
+                            <div class="med-card">
+                                <div class="med-header">
+                                    <strong>Metformin 1000mg</strong>
+                                    <span class="med-status active">Active</span>
+                                </div>
+                                <div class="med-details">
+                                    <p><strong>Sig:</strong> Take 1 tablet by mouth twice daily with meals</p>
+                                    <p><strong>Qty:</strong> 60 tablets | <strong>Refills:</strong> 5 remaining</p>
+                                    <p><strong>Prescriber:</strong> Dr. Gonzalez | <strong>Start:</strong> 01/15/2024</p>
+                                    <p><strong>Pharmacy:</strong> CVS - 1200 Coral Way, Miami</p>
+                                </div>
+                                <div class="med-actions">
+                                    <button class="btn btn-small" onclick="refillMed('metformin')">Refill</button>
+                                    <button class="btn btn-small btn-danger" onclick="discontinueMed('metformin')">D/C</button>
+                                </div>
+                            </div>
+                            
+                            <div class="med-card">
+                                <div class="med-header">
+                                    <strong>Ozempic (semaglutide) 1mg/dose</strong>
+                                    <span class="med-status active">Active</span>
+                                </div>
+                                <div class="med-details">
+                                    <p><strong>Sig:</strong> Inject 1mg subcutaneously once weekly</p>
+                                    <p><strong>Qty:</strong> 1 pen (4 doses) | <strong>Refills:</strong> 2 remaining</p>
+                                    <p><strong>Prescriber:</strong> Dr. Gonzalez | <strong>Start:</strong> 03/10/2026</p>
+                                    <p><strong>Prior Auth:</strong> <span class="pa-approved">Approved until 09/10/2026</span></p>
+                                </div>
+                                <div class="med-actions">
+                                    <button class="btn btn-small" onclick="refillMed('ozempic')">Refill</button>
+                                    <button class="btn btn-small" onclick="checkPA('ozempic')">Check PA</button>
+                                </div>
+                            </div>
+                            
+                            <div class="med-card">
+                                <div class="med-header">
+                                    <strong>Lisinopril 20mg</strong>
+                                    <span class="med-status active">Active</span>
+                                </div>
+                                <div class="med-details">
+                                    <p><strong>Sig:</strong> Take 1 tablet by mouth once daily</p>
+                                    <p><strong>Qty:</strong> 30 tablets | <strong>Refills:</strong> 11 remaining</p>
+                                    <p><strong>Prescriber:</strong> Dr. Gonzalez | <strong>Start:</strong> 06/20/2023</p>
+                                </div>
+                                <div class="med-actions">
+                                    <button class="btn btn-small" onclick="refillMed('lisinopril')">Refill</button>
+                                </div>
+                            </div>
+                            
+                            <div class="med-card">
+                                <div class="med-header">
+                                    <strong>Atorvastatin 40mg</strong>
+                                    <span class="med-status active">Active</span>
+                                </div>
+                                <div class="med-details">
+                                    <p><strong>Sig:</strong> Take 1 tablet by mouth at bedtime</p>
+                                    <p><strong>Qty:</strong> 30 tablets | <strong>Refills:</strong> 11 remaining</p>
+                                    <p><strong>Prescriber:</strong> Dr. Gonzalez | <strong>Start:</strong> 06/20/2023</p>
+                                </div>
+                                <div class="med-actions">
+                                    <button class="btn btn-small" onclick="refillMed('atorvastatin')">Refill</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h4>📜 Medication History</h4>
+                        <div class="med-history">
+                            <div class="med-card discontinued">
+                                <div class="med-header">
+                                    <strong>Ozempic 0.5mg/dose</strong>
+                                    <span class="med-status discontinued">Discontinued</span>
+                                </div>
+                                <div class="med-details">
+                                    <p><strong>Reason:</strong> Dose increased to 1mg</p>
+                                    <p><strong>D/C Date:</strong> 03/10/2026</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Notes Tab -->
+                    <div class="chart-tab-content" id="tab-notes">
+                        <div class="notes-actions">
+                            <button class="btn btn-primary" onclick="openNoteForPatient()">📝 New Note</button>
+                        </div>
+                        
+                        <h4>📝 Clinical Notes</h4>
+                        <div class="notes-list">
+                            <div class="note-card" onclick="expandNote(this)">
+                                <div class="note-header">
+                                    <span class="note-date">March 10, 2026</span>
+                                    <span class="note-type">Progress Note - Diabetes Follow-up</span>
+                                    <span class="note-author">Dr. Roger Gonzalez</span>
+                                </div>
+                                <div class="note-preview">
+                                    CC: Follow-up for Type 2 Diabetes. Patient reports increased thirst and polyuria over past 2 weeks...
+                                </div>
+                                <div class="note-full collapsed">
+                                    <div class="note-section">
+                                        <h5>SUBJECTIVE</h5>
+                                        <p>58-year-old female presents for diabetes follow-up. Reports increased thirst and urination over the past 2 weeks. Admits to dietary indiscretions during recent holidays. Denies hypoglycemic episodes, chest pain, shortness of breath, or lower extremity swelling. Reports taking medications as prescribed.</p>
+                                    </div>
+                                    <div class="note-section">
+                                        <h5>OBJECTIVE</h5>
+                                        <p><strong>Vitals:</strong> BP 138/86, HR 76, Wt 196 lbs, BMI 33.6</p>
+                                        <p><strong>General:</strong> Alert, oriented, no acute distress</p>
+                                        <p><strong>CV:</strong> Regular rate and rhythm, no murmurs</p>
+                                        <p><strong>Extremities:</strong> No edema, pulses intact, monofilament sensation intact</p>
+                                        <p><strong>Labs:</strong> A1C 9.8% (up from 7.2%), FBG 186, Cr 0.9</p>
+                                    </div>
+                                    <div class="note-section">
+                                        <h5>ASSESSMENT</h5>
+                                        <p>1. Type 2 Diabetes Mellitus - poorly controlled, A1C significantly elevated from prior</p>
+                                        <p>2. Hyperlipidemia - LDL above goal</p>
+                                        <p>3. Hypertension - borderline elevated today</p>
+                                        <p>4. Obesity - BMI 33.6</p>
+                                    </div>
+                                    <div class="note-section">
+                                        <h5>PLAN</h5>
+                                        <p>1. Increase Ozempic from 0.5mg to 1mg weekly for better glycemic control and weight management</p>
+                                        <p>2. Continue Metformin 1000mg BID</p>
+                                        <p>3. Reinforce carbohydrate counting and portion control</p>
+                                        <p>4. Recheck A1C in 6 weeks</p>
+                                        <p>5. Continue current statin; consider increasing if LDL not at goal on recheck</p>
+                                        <p>6. Follow up in 4-6 weeks</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="note-card" onclick="expandNote(this)">
+                                <div class="note-header">
+                                    <span class="note-date">December 15, 2025</span>
+                                    <span class="note-type">Progress Note - Diabetes Follow-up</span>
+                                    <span class="note-author">Dr. Roger Gonzalez</span>
+                                </div>
+                                <div class="note-preview">
+                                    CC: Routine diabetes follow-up. Patient doing well on current regimen. A1C improved to 7.2%...
+                                </div>
+                                <div class="note-full collapsed">
+                                    <p>Full note content here...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Documents Tab -->
+                    <div class="chart-tab-content" id="tab-documents">
+                        <div class="docs-actions">
+                            <button class="btn btn-primary" onclick="uploadDocument()">📤 Upload Document</button>
+                            <button class="btn btn-secondary" onclick="scanDocument()">📷 Scan</button>
+                        </div>
+                        
+                        <h4>📁 Documents</h4>
+                        <div class="docs-list">
+                            <div class="doc-item" onclick="viewDocument('insurance-card')">
+                                <span class="doc-icon">🪪</span>
+                                <div class="doc-info">
+                                    <strong>Insurance Card - BCBS</strong>
+                                    <span>Uploaded 01/15/2026</span>
+                                </div>
+                            </div>
+                            <div class="doc-item" onclick="viewDocument('referral')">
+                                <span class="doc-icon">📄</span>
+                                <div class="doc-info">
+                                    <strong>Referral from PCP</strong>
+                                    <span>Received 01/10/2026</span>
+                                </div>
+                            </div>
+                            <div class="doc-item" onclick="viewDocument('prior-records')">
+                                <span class="doc-icon">📋</span>
+                                <div class="doc-info">
+                                    <strong>Prior Medical Records</strong>
+                                    <span>Received 01/10/2026</span>
+                                </div>
+                            </div>
+                            <div class="doc-item" onclick="viewDocument('consent')">
+                                <span class="doc-icon">✍️</span>
+                                <div class="doc-info">
+                                    <strong>Signed Consent Forms</strong>
+                                    <span>Signed 01/15/2026</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Billing Tab -->
+                    <div class="chart-tab-content" id="tab-billing">
+                        <h4>💰 Billing Summary</h4>
+                        <div class="billing-summary">
+                            <div class="billing-stat">
+                                <span class="billing-label">Balance Due</span>
+                                <span class="billing-value">$45.00</span>
+                            </div>
+                            <div class="billing-stat">
+                                <span class="billing-label">Last Payment</span>
+                                <span class="billing-value">$25.00 (3/10/26)</span>
+                            </div>
+                            <div class="billing-stat">
+                                <span class="billing-label">Insurance</span>
+                                <span class="billing-value">BCBS PPO</span>
+                            </div>
+                        </div>
+                        
+                        <h4>📋 Recent Claims</h4>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Service</th>
+                                    <th>CPT</th>
+                                    <th>Billed</th>
+                                    <th>Allowed</th>
+                                    <th>Patient Resp</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>3/10/26</td>
+                                    <td>Office Visit Est. Level 4</td>
+                                    <td>99214</td>
+                                    <td>$195.00</td>
+                                    <td>$142.00</td>
+                                    <td>$25.00</td>
+                                    <td class="status-paid">Paid</td>
+                                </tr>
+                                <tr>
+                                    <td>3/10/26</td>
+                                    <td>Diabetes Management</td>
+                                    <td>99490</td>
+                                    <td>$62.00</td>
+                                    <td>$62.00</td>
+                                    <td>$20.00</td>
+                                    <td class="status-pending">Pending</td>
+                                </tr>
+                                <tr>
+                                    <td>12/15/25</td>
+                                    <td>Office Visit Est. Level 3</td>
+                                    <td>99213</td>
+                                    <td>$130.00</td>
+                                    <td>$98.00</td>
+                                    <td>$20.00</td>
+                                    <td class="status-paid">Paid</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ==================== APPOINTMENTS VIEW ==================== -->
+            <section class="view" id="view-appointments">
+                <header class="view-header">
+                    <div class="header-content">
+                        <h1>📅 Appointments</h1>
+                        <p class="subtitle">Today: 8 scheduled</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-primary" onclick="newAppointment()">➕ New Appointment</button>
+                    </div>
+                </header>
+                
+                <div class="calendar-controls">
+                    <button class="btn btn-icon" onclick="prevDay()">◀</button>
+                    <h3 id="calendarDate">Sunday, March 23, 2026</h3>
+                    <button class="btn btn-icon" onclick="nextDay()">▶</button>
+                    <button class="btn btn-secondary" onclick="goToToday()">Today</button>
+                </div>
+                
+                <div class="appointments-timeline">
+                    <div class="time-slot">
+                        <div class="time-label">9:00 AM</div>
+                        <div class="appointment-card checked-in" onclick="openPatientChart('maria-santos')">
+                            <div class="appt-time">9:00 - 9:30</div>
+                            <div class="appt-patient">Maria Santos</div>
+                            <div class="appt-type">Diabetes Follow-up</div>
+                            <div class="appt-status">✓ Checked In</div>
+                        </div>
+                    </div>
+                    <div class="time-slot">
+                        <div class="time-label">9:30 AM</div>
+                        <div class="appointment-card scheduled" onclick="openPatientChart('james-chen')">
+                            <div class="appt-time">9:30 - 10:00</div>
+                            <div class="appt-patient">James Chen</div>
+                            <div class="appt-type">Thyroid Consult</div>
+                            <div class="appt-status">Scheduled</div>
+                        </div>
+                    </div>
+                    <div class="time-slot">
+                        <div class="time-label">10:00 AM</div>
+                        <div class="appointment-card new-patient" onclick="openPatientChart('ana-rodriguez')">
+                            <div class="appt-time">10:00 - 10:45</div>
+                            <div class="appt-patient">Ana Rodriguez</div>
+                            <div class="appt-type">New Patient - PCOS</div>
+                            <div class="appt-status">🆕 New Patient</div>
+                        </div>
+                    </div>
+                    <div class="time-slot">
+                        <div class="time-label">10:45 AM</div>
+                        <div class="appointment-card scheduled" onclick="openPatientChart('robert-kim')">
+                            <div class="appt-time">10:45 - 11:15</div>
+                            <div class="appt-patient">Robert Kim</div>
+                            <div class="appt-type">Osteoporosis Review</div>
+                            <div class="appt-status">Scheduled</div>
+                        </div>
+                    </div>
+                    <div class="time-slot">
+                        <div class="time-label">11:30 AM</div>
+                        <div class="appointment-card scheduled" onclick="openPatientChart('lisa-johnson')">
+                            <div class="appt-time">11:30 - 12:00</div>
+                            <div class="appt-patient">Lisa Johnson</div>
+                            <div class="appt-type">Adrenal Follow-up</div>
+                            <div class="appt-status">Scheduled</div>
+                        </div>
+                    </div>
+                    <div class="time-slot lunch">
+                        <div class="time-label">12:00 PM</div>
+                        <div class="lunch-block">🍽️ Lunch Break</div>
+                    </div>
+                    <div class="time-slot">
+                        <div class="time-label">1:00 PM</div>
+                        <div class="appointment-card scheduled" onclick="openPatientChart('david-martinez')">
+                            <div class="appt-time">1:00 - 1:30</div>
+                            <div class="appt-patient">David Martinez</div>
+                            <div class="appt-type">Diabetes Follow-up</div>
+                            <div class="appt-status">Scheduled</div>
+                        </div>
+                    </div>
+                    <div class="time-slot">
+                        <div class="time-label">2:00 PM</div>
+                        <div class="appointment-card scheduled" onclick="openPatientChart('susan-lee')">
+                            <div class="appt-time">2:00 - 2:30</div>
+                            <div class="appt-patient">Susan Lee</div>
+                            <div class="appt-type">Thyroid Follow-up</div>
+                            <div class="appt-status">Scheduled</div>
+                        </div>
+                    </div>
+                    <div class="time-slot">
+                        <div class="time-label">3:00 PM</div>
+                        <div class="appointment-card scheduled" onclick="openPatientChart('michael-brown')">
+                            <div class="appt-time">3:00 - 3:30</div>
+                            <div class="appt-patient">Michael Brown</div>
+                            <div class="appt-type">Pituitary Consult</div>
+                            <div class="appt-status">Scheduled</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ==================== INBOX VIEW ==================== -->
+            <section class="view" id="view-inbox">
+                <header class="view-header">
+                    <div class="header-content">
+                        <h1>📥 Inbox</h1>
+                        <p class="subtitle">3 items need attention</p>
+                    </div>
+                </header>
+                
+                <div class="inbox-filters">
+                    <button class="filter-btn active" data-filter="all">All (12)</button>
+                    <button class="filter-btn" data-filter="results">Lab Results (3)</button>
+                    <button class="filter-btn" data-filter="messages">Messages (5)</button>
+                    <button class="filter-btn" data-filter="refills">Refill Requests (2)</button>
+                    <button class="filter-btn" data-filter="auth">Prior Auths (2)</button>
+                </div>
+                
+                <div class="inbox-list">
+                    <div class="inbox-item urgent" onclick="openInboxItem('lab-critical')">
+                        <span class="inbox-icon">⚠️</span>
+                        <div class="inbox-content">
+                            <div class="inbox-subject">Critical Lab Result - Maria Santos</div>
+                            <div class="inbox-preview">A1C 9.8% - significantly elevated from prior</div>
+                            <div class="inbox-meta">Lab Result · 2 hours ago</div>
+                        </div>
+                        <span class="inbox-badge">Review</span>
+                    </div>
+                    
+                    <div class="inbox-item" onclick="openInboxItem('pa-ozempic')">
+                        <span class="inbox-icon">📋</span>
+                        <div class="inbox-content">
+                            <div class="inbox-subject">Prior Auth Request - James Chen</div>
+                            <div class="inbox-preview">Ozempic 1mg - Insurance requires prior authorization</div>
+                            <div class="inbox-meta">Prior Auth · 1 day ago</div>
+                        </div>
+                        <span class="inbox-badge warning">Action</span>
+                    </div>
+                    
+                    <div class="inbox-item" onclick="openInboxItem('message-patient')">
+                        <span class="inbox-icon">💬</span>
+                        <div class="inbox-content">
+                            <div class="inbox-subject">Patient Message - Ana Rodriguez</div>
+                            <div class="inbox-preview">Question about starting metformin - when should I take it?</div>
+                            <div class="inbox-meta">Message · 3 hours ago</div>
+                        </div>
+                        <span class="inbox-badge">Reply</span>
+                    </div>
+                    
+                    <div class="inbox-item" onclick="openInboxItem('refill-1')">
+                        <span class="inbox-icon">💊</span>
+                        <div class="inbox-content">
+                            <div class="inbox-subject">Refill Request - Robert Kim</div>
+                            <div class="inbox-preview">Alendronate 70mg weekly - 0 refills remaining</div>
+                            <div class="inbox-meta">Refill Request · 5 hours ago</div>
+                        </div>
+                        <span class="inbox-badge">Approve</span>
+                    </div>
+                    
+                    <div class="inbox-item read" onclick="openInboxItem('lab-normal')">
+                        <span class="inbox-icon">🔬</span>
+                        <div class="inbox-content">
+                            <div class="inbox-subject">Lab Result - Susan Lee</div>
+                            <div class="inbox-preview">TSH 1.8 - within normal limits</div>
+                            <div class="inbox-meta">Lab Result · Yesterday</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ==================== ENDOCALC VIEW ==================== -->
+            <section class="view" id="view-endocalc">
+                <header class="view-header">
+                    <div class="header-content">
+                        <h1>🧮 EndoCalc</h1>
+                        <p class="subtitle">41 endocrinology calculators</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <input type="text" id="calcSearch" placeholder="Search calculators..." oninput="filterCalculators()">
+                        </div>
+                    </div>
+                </header>
+                
+                <div class="calc-categories">
+                    <div class="calc-category" onclick="toggleCategory(this)">
+                        <div class="category-header">
+                            <span class="category-icon">🩸</span>
+                            <span class="category-name">Diabetes (12)</span>
+                            <span class="category-toggle">▼</span>
+                        </div>
+                        <div class="category-content">
+                            <div class="calc-grid">
+                                <div class="calc-card" onclick="openCalculator('insulin-correction')">
+                                    <h4>Insulin Correction</h4>
+                                    <p>Calculate correction dose based on current BG and sensitivity</p>
+                                </div>
+                                <div class="calc-card" onclick="openCalculator('insulin-carb')">
+                                    <h4>Insulin:Carb Ratio</h4>
+                                    <p>Meal-time insulin based on carbohydrate intake</p>
+                                </div>
+                                <div class="calc-card" onclick="openCalculator('tdd')">
+                                    <h4>Total Daily Dose</h4>
+                                    <p>Estimate TDD from weight or current regimen</p>
+                                </div>
+                                <div class="calc-card" onclick="openCalculator('a1c-avg')">
+                                    <h4>A1C ↔ Average BG</h4>
+                                    <p>Convert between A1C and estimated average glucose</p>
+                                </div>
+                                <div class="calc-card" onclick="openCalculator('gfr')">
+                                    <h4>eGFR Calculator</h4>
+                                    <p>CKD-EPI equation for renal function</p>
+                                </div>
+                                <div class="calc-card" onclick="openCalculator('uacr')">
+                                    <h4>UACR Staging</h4>
+                                    <p>Urine albumin-to-creatinine ratio interpretation</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="calc-category collapsed" onclick="toggleCategory(this)">
+                        <div class="category-header">
+                            <span class="category-icon">🦋</span>
+                            <span class="category-name">Thyroid (10)</span>
+                            <span class="category-toggle">▶</span>
+                        </div>
+                        <div class="category-content collapsed">
+                            <div class="calc-grid">
+                                <div class="calc-card" onclick="openCalculator('levo-dose')">
+                                    <h4>Levothyroxine Dosing</h4>
+                                    <p>Weight-based initial dosing</p>
+                                </div>
+                                <div class="calc-card" onclick="openCalculator('thyroid-volume')">
+                                    <h4>Thyroid Volume</h4>
+                                    <p>Calculate from ultrasound dimensions</p>
+                                </div>
+                                <div class="calc-card" onclick="openCalculator('tirads')">
+                                    <h4>TI-RADS Calculator</h4>
+                                    <p>Thyroid nodule risk stratification</p>
+                                </div>
+                                <div class="calc-card" onclick="openCalculator('free-t4')">
+                                    <h4>Free T4 Index</h4>
+                                    <p>Calculated FT4 from T4 and T3RU</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="calc-category collapsed" onclick="toggleCategory(this)">
+                        <div class="category-header">
+                            <span class="category-icon">🦴</span>
+                            <span class="category-name">Bone & Calcium (8)</span>
+                            <span class="category-toggle">▶</span>
+                        </div>
+                        <div class="category-content collapsed">
+                            <div class="calc-grid">
+                                <div class="calc-card" onclick="openCalculator('frax')">
+                                    <h4>FRAX Score</h4>
+                                    <p>10-year fracture risk assessment</p>
+                                </div>
+                                <div class="calc-card" onclick="openCalculator('corrected-ca')">
+                                    <h4>Corrected Calcium</h4>
+                                    <p>Adjust for albumin level</p>
+                                </div>
+                                <div class="calc-card" onclick="openCalculator('vitamin-d')">
+                                    <h4>Vitamin D Replacement</h4>
+                                    <p>Dosing for deficiency correction</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="calc-category collapsed" onclick="toggleCategory(this)">
+                        <div class="category-header">
+                            <span class="category-icon">⚡</span>
+                            <span class="category-name">Adrenal (5)</span>
+                            <span class="category-toggle">▶</span>
+                        </div>
+                        <div class="category-content collapsed">
+                            <div class="calc-grid">
+                                <div class="calc-card" onclick="openCalculator('steroid-convert')">
+                                    <h4>Steroid Converter</h4>
+                                    <p>Glucocorticoid equivalence calculator</p>
+                                </div>
+                                <div class="calc-card" onclick="openCalculator('acth-stim')">
+                                    <h4>ACTH Stim Interpreter</h4>
+                                    <p>Cosyntropin test interpretation</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="calc-category collapsed" onclick="toggleCategory(this)">
+                        <div class="category-header">
+                            <span class="category-icon">🧠</span>
+                            <span class="category-name">Pituitary (4)</span>
+                            <span class="category-toggle">▶</span>
+                        </div>
+                        <div class="category-content collapsed">
+                            <div class="calc-grid">
+                                <div class="calc-card" onclick="openCalculator('igf1-sds')">
+                                    <h4>IGF-1 SDS</h4>
+                                    <p>Age/sex-adjusted standard deviation score</p>
+                                </div>
+                                <div class="calc-card" onclick="openCalculator('ghr-test')">
+                                    <h4>GH Reserve Testing</h4>
+                                    <p>Stimulation test interpretation</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="calc-category collapsed" onclick="toggleCategory(this)">
+                        <div class="category-header">
+                            <span class="category-icon">🏃</span>
+                            <span class="category-name">Metabolic (6)</span>
+                            <span class="category-toggle">▶</span>
+                        </div>
+                        <div class="category-content collapsed">
+                            <div class="calc-grid">
+                                <div class="calc-card" onclick="openCalculator('bmi')">
+                                    <h4>BMI Calculator</h4>
+                                    <p>Body mass index with interpretation</p>
+                                </div>
+                                <div class="calc-card" onclick="openCalculator('bmr')">
+                                    <h4>BMR / TDEE</h4>
+                                    <p>Basal metabolic rate and energy expenditure</p>
+                                </div>
+                                <div class="calc-card" onclick="openCalculator('ascvd')">
+                                    <h4>ASCVD Risk</h4>
+                                    <p>10-year cardiovascular risk score</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ==================== CALCULATOR DETAIL VIEW ==================== -->
+            <section class="view" id="view-calculator">
+                <header class="view-header">
+                    <button class="btn btn-back" onclick="showView('endocalc')">← Back</button>
+                    <div class="header-content">
+                        <h1 id="calcTitle">Insulin Correction Calculator</h1>
+                    </div>
+                </header>
+                
+                <div class="calculator-container" id="calculatorContent">
+                    <!-- Calculator form loaded dynamically -->
+                </div>
+            </section>
+            
+            <!-- ==================== TEMPLATES VIEW ==================== -->
+            <section class="view" id="view-templates">
+                <header class="view-header">
+                    <div class="header-content">
+                        <h1>📝 Note Templates</h1>
+                        <p class="subtitle">14 clinical note templates</p>
+                    </div>
+                </header>
+                
+                <div class="template-grid">
+                    <div class="template-category">
+                        <h3>📋 Office Visits</h3>
+                        <div class="template-list">
+                            <div class="template-card" onclick="openTemplate('new-patient-endo')">
+                                <h4>New Patient - Endocrine</h4>
+                                <p>Comprehensive new patient evaluation</p>
+                            </div>
+                            <div class="template-card" onclick="openTemplate('diabetes-fu')">
+                                <h4>Diabetes Follow-up</h4>
+                                <p>Type 1/2 DM routine follow-up</p>
+                            </div>
+                            <div class="template-card" onclick="openTemplate('thyroid-fu')">
+                                <h4>Thyroid Follow-up</h4>
+                                <p>Hypo/hyperthyroidism management</p>
+                            </div>
+                            <div class="template-card" onclick="openTemplate('pcos-visit')">
+                                <h4>PCOS Visit</h4>
+                                <p>Polycystic ovary syndrome evaluation</p>
+                            </div>
+                            <div class="template-card" onclick="openTemplate('osteoporosis-fu')">
+                                <h4>Osteoporosis Follow-up</h4>
+                                <p>Bone health management</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="template-category">
+                        <h3>📞 Phone/Portal</h3>
+                        <div class="template-list">
+                            <div class="template-card" onclick="openTemplate('phone-note')">
+                                <h4>Phone Encounter</h4>
+                                <p>Telephone consultation note</p>
+                            </div>
+                            <div class="template-card" onclick="openTemplate('lab-review')">
+                                <h4>Lab Result Review</h4>
+                                <p>Communicate lab results</p>
+                            </div>
+                            <div class="template-card" onclick="openTemplate('refill-note')">
+                                <h4>Medication Refill</h4>
+                                <p>Refill request documentation</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="template-category">
+                        <h3>📄 Letters & Forms</h3>
+                        <div class="template-list">
+                            <div class="template-card" onclick="openTemplate('referral-letter')">
+                                <h4>Referral Letter</h4>
+                                <p>Specialist consultation request</p>
+                            </div>
+                            <div class="template-card" onclick="openTemplate('prior-auth')">
+                                <h4>Prior Authorization</h4>
+                                <p>Medication/procedure PA letter</p>
+                            </div>
+                            <div class="template-card" onclick="openTemplate('disability')">
+                                <h4>Disability Form</h4>
+                                <p>FMLA / disability documentation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ==================== NOTE EDITOR VIEW ==================== -->
+            <section class="view" id="view-note-editor">
+                <header class="view-header">
+                    <button class="btn btn-back" onclick="closeNoteEditor()">← Back</button>
+                    <div class="header-content">
+                        <h1 id="noteEditorTitle">New Note</h1>
+                        <p class="subtitle" id="noteEditorPatient">Maria Santos - Diabetes Follow-up</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="btn btn-secondary" onclick="saveNoteDraft()">💾 Save Draft</button>
+                        <button class="btn btn-primary" onclick="signNote()">✅ Sign & Close</button>
+                    </div>
+                </header>
+                
+                <div class="note-editor-container">
+                    <div class="note-editor-sidebar">
+                        <h4>Quick Insert</h4>
+                        <div class="insert-buttons">
+                            <button onclick="insertVitals()">📏 Vitals</button>
+                            <button onclick="insertLabs()">🔬 Recent Labs</button>
+                            <button onclick="insertMeds()">💊 Med List</button>
+                            <button onclick="insertDiagnoses()">🏥 Diagnoses</button>
+                        </div>
+                        
+                        <h4>Macros</h4>
+                        <div class="macro-list">
+                            <button class="macro-btn" onclick="insertMacro('dm-control')">.dmcontrol</button>
+                            <button class="macro-btn" onclick="insertMacro('thyroid-exam')">.thyroidexam</button>
+                            <button class="macro-btn" onclick="insertMacro('foot-exam')">.footexam</button>
+                            <button class="macro-btn" onclick="insertMacro('normal-pe')">.normalpe</button>
+                        </div>
+                    </div>
+                    
+                    <div class="note-editor-main">
+                        <div class="note-section-editor">
+                            <label>SUBJECTIVE</label>
+                            <textarea id="noteSubjective" placeholder="Chief complaint, HPI, ROS..."></textarea>
+                        </div>
+                        <div class="note-section-editor">
+                            <label>OBJECTIVE</label>
+                            <textarea id="noteObjective" placeholder="Vitals, physical exam, labs..."></textarea>
+                        </div>
+                        <div class="note-section-editor">
+                            <label>ASSESSMENT</label>
+                            <textarea id="noteAssessment" placeholder="Diagnoses and clinical reasoning..."></textarea>
+                        </div>
+                        <div class="note-section-editor">
+                            <label>PLAN</label>
+                            <textarea id="notePlan" placeholder="Treatment plan, orders, follow-up..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ==================== E-PRESCRIBE VIEW ==================== -->
+            <section class="view" id="view-prescribe">
+                <header class="view-header">
+                    <div class="header-content">
+                        <h1>💊 E-Prescribe</h1>
+                        <p class="subtitle">Electronic prescribing</p>
+                    </div>
+                </header>
+                
+                <div class="prescribe-container">
+                    <div class="prescribe-form card">
+                        <h3>New Prescription</h3>
+                        <div class="form-group">
+                            <label>Patient</label>
+                            <select id="rxPatient">
+                                <option value="">Select patient...</option>
+                                <option value="maria-santos">Maria Santos</option>
+                                <option value="james-chen">James Chen</option>
+                                <option value="ana-rodriguez">Ana Rodriguez</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Medication</label>
+                            <input type="text" id="rxMedication" placeholder="Search medications..." list="medList">
+                            <datalist id="medList">
+                                <option value="Metformin 500mg">
+                                <option value="Metformin 1000mg">
+                                <option value="Ozempic 0.25mg/dose pen">
+                                <option value="Ozempic 0.5mg/dose pen">
+                                <option value="Ozempic 1mg/dose pen">
+                                <option value="Levothyroxine 25mcg">
+                                <option value="Levothyroxine 50mcg">
+                                <option value="Levothyroxine 75mcg">
+                                <option value="Levothyroxine 100mcg">
+                                <option value="Lisinopril 10mg">
+                                <option value="Lisinopril 20mg">
+                                <option value="Atorvastatin 20mg">
+                                <option value="Atorvastatin 40mg">
+                            </datalist>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Quantity</label>
+                                <input type="number" id="rxQty" placeholder="30">
+                            </div>
+                            <div class="form-group">
+                                <label>Refills</label>
+                                <input type="number" id="rxRefills" placeholder="5" max="11">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Sig (Directions)</label>
+                            <input type="text" id="rxSig" placeholder="Take 1 tablet by mouth...">
+                        </div>
+                        <div class="form-group">
+                            <label>Pharmacy</label>
+                            <select id="rxPharmacy">
+                                <option value="">Select pharmacy...</option>
+                                <option value="cvs-coral">CVS - 1200 Coral Way, Miami</option>
+                                <option value="walgreens-main">Walgreens - 500 Main St, Miami</option>
+                                <option value="publix-kendall">Publix Pharmacy - Kendall</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Diagnosis (ICD-10)</label>
+                            <input type="text" id="rxDiagnosis" placeholder="E11.65">
+                        </div>
+                        <div class="prescribe-actions">
+                            <button class="btn btn-secondary" onclick="saveDraftRx()">Save Draft</button>
+                            <button class="btn btn-primary" onclick="sendPrescription()">📤 Send to Pharmacy</button>
+                        </div>
+                    </div>
+                    
+                    <div class="prescribe-history card">
+                        <h3>Recent Prescriptions</h3>
+                        <div class="rx-history-list">
+                            <div class="rx-history-item">
+                                <div class="rx-info">
+                                    <strong>Ozempic 1mg/dose</strong>
+                                    <span>Maria Santos · Sent 3/10/26</span>
+                                </div>
+                                <span class="rx-status sent">Sent</span>
+                            </div>
+                            <div class="rx-history-item">
+                                <div class="rx-info">
+                                    <strong>Levothyroxine 75mcg</strong>
+                                    <span>Susan Lee · Sent 3/8/26</span>
+                                </div>
+                                <span class="rx-status sent">Sent</span>
+                            </div>
+                            <div class="rx-history-item pending">
+                                <div class="rx-info">
+                                    <strong>Ozempic 1mg/dose</strong>
+                                    <span>James Chen · PA Required</span>
+                                </div>
+                                <span class="rx-status pending">PA Pending</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ==================== LABS VIEW ==================== -->
+            <section class="view" id="view-labs">
+                <header class="view-header">
+                    <div class="header-content">
+                        <h1>🔬 Lab Orders</h1>
+                        <p class="subtitle">Order and track lab tests</p>
+                    </div>
+                </header>
+                
+                <div class="labs-container">
+                    <div class="lab-order-form card">
+                        <h3>New Lab Order</h3>
+                        <div class="form-group">
+                            <label>Patient</label>
+                            <select id="labPatient">
+                                <option value="">Select patient...</option>
+                                <option value="maria-santos">Maria Santos</option>
+                                <option value="james-chen">James Chen</option>
+                                <option value="ana-rodriguez">Ana Rodriguez</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Order Set</label>
+                            <select id="labOrderSet" onchange="loadOrderSet()">
+                                <option value="">Or select pre-built set...</option>
+                                <option value="dm-annual">Diabetes Annual</option>
+                                <option value="dm-quarterly">Diabetes Quarterly</option>
+                                <option value="thyroid-initial">Thyroid Initial</option>
+                                <option value="thyroid-fu">Thyroid Follow-up</option>
+                                <option value="lipids">Lipid Panel</option>
+                                <option value="cmp">Comprehensive Metabolic</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Individual Tests</label>
+                            <div class="lab-checkbox-grid">
+                                <label class="checkbox-item"><input type="checkbox" name="labs" value="a1c"> Hemoglobin A1C</label>
+                                <label class="checkbox-item"><input type="checkbox" name="labs" value="fbg"> Fasting Glucose</label>
+                                <label class="checkbox-item"><input type="checkbox" name="labs" value="cmp"> CMP</label>
+                                <label class="checkbox-item"><input type="checkbox" name="labs" value="cbc"> CBC</label>
+                                <label class="checkbox-item"><input type="checkbox" name="labs" value="lipid"> Lipid Panel</label>
+                                <label class="checkbox-item"><input type="checkbox" name="labs" value="tsh"> TSH</label>
+                                <label class="checkbox-item"><input type="checkbox" name="labs" value="ft4"> Free T4</label>
+                                <label class="checkbox-item"><input type="checkbox" name="labs" value="ft3"> Free T3</label>
+                                <label class="checkbox-item"><input type="checkbox" name="labs" value="uacr"> UACR</label>
+                                <label class="checkbox-item"><input type="checkbox" name="labs" value="vitd"> Vitamin D, 25-OH</label>
+                                <label class="checkbox-item"><input type="checkbox" name="labs" value="b12"> Vitamin B12</label>
+                                <label class="checkbox-item"><input type="checkbox" name="labs" value="pth"> PTH Intact</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Diagnosis (ICD-10)</label>
+                            <input type="text" id="labDx" placeholder="E11.65">
+                        </div>
+                        <div class="form-group">
+                            <label>Instructions</label>
+                            <textarea id="labInstructions" placeholder="Fasting required, schedule for AM draw..."></textarea>
+                        </div>
+                        <button class="btn btn-primary" onclick="sendLabOrder()">📤 Send to Lab</button>
+                    </div>
+                    
+                    <div class="lab-pending card">
+                        <h3>Pending Orders</h3>
+                        <div class="pending-list">
+                            <div class="pending-item">
+                                <div class="pending-info">
+                                    <strong>Maria Santos</strong>
+                                    <span>A1C, CMP - Due 4/23/26</span>
+                                </div>
+                                <button class="btn btn-small">Print Req</button>
+                            </div>
+                            <div class="pending-item">
+                                <div class="pending-info">
+                                    <strong>James Chen</strong>
+                                    <span>TSH, Free T4, TPO Ab - Due 3/30/26</span>
+                                </div>
+                                <button class="btn btn-small">Print Req</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ==================== BILLING VIEW ==================== -->
+            <section class="view" id="view-billing">
+                <header class="view-header">
+                    <div class="header-content">
+                        <h1>💰 Billing & CPT Codes</h1>
+                        <p class="subtitle">Track charges and reimbursement</p>
+                    </div>
+                </header>
+                
+                <div class="billing-dashboard">
+                    <div class="billing-stats">
+                        <div class="billing-stat-card">
+                            <span class="stat-value">$12,450</span>
+                            <span class="stat-label">This Month (Billed)</span>
+                        </div>
+                        <div class="billing-stat-card">
+                            <span class="stat-value">$9,280</span>
+                            <span class="stat-label">Collected</span>
+                        </div>
+                        <div class="billing-stat-card">
+                            <span class="stat-value">$2,340</span>
+                            <span class="stat-label">Pending</span>
+                        </div>
+                        <div class="billing-stat-card">
+                            <span class="stat-value">18</span>
+                            <span class="stat-label">Unbilled Visits</span>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>📋 CPT Code Reference</h3>
+                        <div class="cpt-reference">
+                            <h4>Office Visits (E/M)</h4>
+                            <table class="cpt-table">
+                                <tr><td>99213</td><td>Office Visit Est. Level 3</td><td>~$98</td></tr>
+                                <tr><td>99214</td><td>Office Visit Est. Level 4</td><td>~$142</td></tr>
+                                <tr><td>99215</td><td>Office Visit Est. Level 5</td><td>~$195</td></tr>
+                                <tr><td>99204</td><td>Office Visit New Level 4</td><td>~$210</td></tr>
+                                <tr><td>99205</td><td>Office Visit New Level 5</td><td>~$280</td></tr>
+                            </table>
+                            
+                            <h4>Chronic Care Management</h4>
+                            <table class="cpt-table">
+                                <tr><td>99490</td><td>CCM, first 20 min/month</td><td>~$62</td></tr>
+                                <tr><td>99491</td><td>CCM complex, first 30 min</td><td>~$86</td></tr>
+                                <tr><td>99437</td><td>CCM additional 20 min</td><td>~$47</td></tr>
+                            </table>
+                            
+                            <h4>Remote Patient Monitoring</h4>
+                            <table class="cpt-table">
+                                <tr><td>99453</td><td>RPM device setup</td><td>~$19</td></tr>
+                                <tr><td>99454</td><td>RPM device supply/data</td><td>~$50/mo</td></tr>
+                                <tr><td>99457</td><td>RPM treatment mgmt 20min</td><td>~$50/mo</td></tr>
+                                <tr><td>99458</td><td>RPM additional 20 min</td><td>~$41</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h3>⏰ Time Tracking</h3>
+                        <p>Track CCM/RPM time for billing</p>
+                        <div class="time-tracker">
+                            <select id="timePatient">
+                                <option value="">Select patient...</option>
+                                <option value="maria-santos">Maria Santos</option>
+                                <option value="james-chen">James Chen</option>
+                            </select>
+                            <select id="timeType">
+                                <option value="ccm">CCM</option>
+                                <option value="rpm">RPM</option>
+                            </select>
+                            <input type="number" id="timeMinutes" placeholder="Minutes" min="1">
+                            <input type="text" id="timeActivity" placeholder="Activity description">
+                            <button class="btn btn-primary" onclick="logTime()">Log Time</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ==================== REPORTS VIEW ==================== -->
+            <section class="view" id="view-reports">
+                <header class="view-header">
+                    <div class="header-content">
+                        <h1>📊 Reports</h1>
+                        <p class="subtitle">Practice analytics and quality metrics</p>
+                    </div>
+                </header>
+                
+                <div class="reports-grid">
+                    <div class="card">
+                        <h3>📈 Patient Panel</h3>
+                        <canvas id="panelChart" height="200"></canvas>
+                    </div>
+                    <div class="card">
+                        <h3>🎯 Quality Metrics</h3>
+                        <div class="metrics-list">
+                            <div class="metric-row">
+                                <span>Diabetics with A1C &lt;7%</span>
+                                <div class="metric-bar"><div class="metric-fill" style="width:68%"></div></div>
+                                <span>68%</span>
+                            </div>
+                            <div class="metric-row">
+                                <span>Thyroid patients TSH in range</span>
+                                <div class="metric-bar"><div class="metric-fill good" style="width:82%"></div></div>
+                                <span>82%</span>
+                            </div>
+                            <div class="metric-row">
+                                <span>Osteoporosis on treatment</span>
+                                <div class="metric-bar"><div class="metric-fill" style="width:75%"></div></div>
+                                <span>75%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>💰 Revenue Trend</h3>
+                        <canvas id="revenueChart" height="200"></canvas>
+                    </div>
+                    <div class="card">
+                        <h3>📅 Appointment Stats</h3>
+                        <div class="appt-stats">
+                            <div class="appt-stat">
+                                <span class="appt-stat-value">94%</span>
+                                <span class="appt-stat-label">Show Rate</span>
+                            </div>
+                            <div class="appt-stat">
+                                <span class="appt-stat-value">3.2</span>
+                                <span class="appt-stat-label">Avg Wait (days)</span>
+                            </div>
+                            <div class="appt-stat">
+                                <span class="appt-stat-value">24</span>
+                                <span class="appt-stat-label">New This Month</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- ==================== SETTINGS VIEW ==================== -->
+            <section class="view" id="view-settings">
+                <header class="view-header">
+                    <div class="header-content">
+                        <h1>⚙️ Settings</h1>
+                        <p class="subtitle">Configure your preferences</p>
+                    </div>
+                </header>
+                
+                <div class="settings-container">
+                    <div class="settings-section card">
+                        <h3>👤 Profile</h3>
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" value="Dr. Roger Gonzalez, MD">
+                        </div>
+                        <div class="form-group">
+                            <label>Specialty</label>
+                            <input type="text" value="Endocrinology">
+                        </div>
+                        <div class="form-group">
+                            <label>NPI</label>
+                            <input type="text" value="1234567890">
+                        </div>
+                        <button class="btn btn-primary">Save Profile</button>
+                    </div>
+                    
+                    <div class="settings-section card">
+                        <h3>🏥 Practice</h3>
+                        <div class="form-group">
+                            <label>Practice Name</label>
+                            <input type="text" value="Amor Medical">
+                        </div>
+                        <div class="form-group">
+                            <label>Address</label>
+                            <input type="text" value="Miami, FL">
+                        </div>
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="text" value="(305) 555-0100">
+                        </div>
+                        <button class="btn btn-primary">Save Practice</button>
+                    </div>
+                    
+                    <div class="settings-section card">
+                        <h3>🎨 Appearance</h3>
+                        <div class="form-group">
+                            <label>Theme</label>
+                            <select>
+                                <option value="dark" selected>Dark</option>
+                                <option value="light">Light</option>
+                                <option value="auto">System</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Accent Color</label>
+                            <select>
+                                <option value="blue" selected>Blue</option>
+                                <option value="green">Green</option>
+                                <option value="purple">Purple</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="settings-section card">
+                        <h3>🔔 Notifications</h3>
+                        <label class="toggle-setting">
+                            <span>Lab result alerts</span>
+                            <input type="checkbox" checked>
+                        </label>
+                        <label class="toggle-setting">
+                            <span>Patient messages</span>
+                            <input type="checkbox" checked>
+                        </label>
+                        <label class="toggle-setting">
+                            <span>Appointment reminders</span>
+                            <input type="checkbox" checked>
+                        </label>
+                        <label class="toggle-setting">
+                            <span>Refill requests</span>
+                            <input type="checkbox" checked>
+                        </label>
+                    </div>
+                </div>
+            </section>
+            
+        </main>
+    </div>
+    
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="modalTitle">Modal Title</h3>
+                <button class="close-btn" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-content" id="modalContent">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <script src="app.js"></script>
+    <script src="calculators.js"></script>
+</body>
+</html>

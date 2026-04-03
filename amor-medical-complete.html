@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0B1120">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Amor Medical EMR">
+<title>Amor Medical — Complete EMR Platform v3.0</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0B1120;--bg-card:#111827;--bg-input:#1F2937;--bg-hover:#1a2332;
+  --primary:#0EA5E9;--primary-dark:#0284C7;--accent:#10B981;--danger:#EF4444;--warning:#F59E0B;--purple:#8B5CF6;--orange:#F97316;
+  --border:#1F2937;--text:#F1F5F9;--text-muted:#94A3B8;--text-dim:#64748B;
+  --radius:10px;--sidebar-w:260px;--sidebar-mini:70px;--right-w:300px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased;overflow:hidden;}
+button{cursor:pointer;font-family:inherit;}
+input,select,textarea{font-family:inherit;background:var(--bg-input);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:14px;outline:none;transition:border .2s;width:100%;}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);}
+textarea{resize:vertical;min-height:80px;}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;}
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+.app{display:flex;height:100vh;width:100vw;}
+
+/* ═══════ SIDEBAR ═══════ */
+.sidebar{width:var(--sidebar-w);background:var(--bg-card);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:width .25s ease;flex-shrink:0;overflow:hidden;z-index:100;}
+.sidebar.mini{width:var(--sidebar-mini);}
+.sidebar-header{padding:16px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);min-height:64px;}
+.sidebar-header .logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;color:var(--primary);white-space:nowrap;}
+.sidebar-header .logo-icon{font-size:24px;}
+.sidebar.mini .logo-text{display:none;}
+.sidebar-toggle{background:none;border:none;color:var(--text-muted);font-size:18px;margin-left:auto;padding:4px;width:auto;}
+.sidebar-toggle:hover{color:var(--text);}
+.sidebar-nav{flex:1;padding:8px;overflow-y:auto;}
+.nav-section{margin-bottom:16px;}
+.nav-section h3{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);padding:8px 12px 4px;font-weight:600;}
+.sidebar.mini .nav-section h3{display:none;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;color:var(--text-muted);cursor:pointer;transition:all .15s;white-space:nowrap;font-size:14px;font-weight:500;position:relative;}
+.nav-item:hover{background:var(--bg-hover);color:var(--text);}
+.nav-item.active{background:rgba(14,165,233,.15);color:var(--primary);}
+.nav-item .icon{font-size:18px;min-width:24px;text-align:center;}
+.nav-item .badge{margin-left:auto;background:var(--bg);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;color:var(--text-muted);}
+.nav-item .badge.hot{background:rgba(239,68,68,.15);color:var(--danger);}
+.sidebar.mini .nav-label,.sidebar.mini .nav-item .badge{display:none;}
+.sidebar-footer{padding:12px;border-top:1px solid var(--border);font-size:12px;color:var(--text-dim);}
+.sidebar-footer .user-info{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.sidebar-footer .avatar{width:36px;height:36px;border-radius:8px;background:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:white;}
+.sidebar-footer .user-details{display:flex;flex-direction:column;}
+.sidebar-footer .name{font-weight:600;color:var(--text);font-size:13px;}
+.sidebar-footer .role{font-size:11px;color:var(--text-dim);}
+.sidebar.mini .sidebar-footer .user-details,.sidebar.mini .sidebar-footer .version{display:none;}
+
+/* ═══════ MAIN AREA ═══════ */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.topbar{height:56px;background:var(--bg-card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0;}
+.topbar h2{font-size:18px;font-weight:700;}
+.topbar .spacer{flex:1;}
+.topbar-search{background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:8px 14px 8px 40px;color:var(--text);width:320px;font-size:13px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:12px center;}
+.role-badge{background:rgba(14,165,233,.15);color:var(--primary);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;text-transform:uppercase;width:auto;}
+.content-area{display:flex;flex:1;overflow:hidden;}
+.content{flex:1;overflow-y:auto;padding:24px;}
+
+/* ═══════ RIGHT PANEL ═══════ */
+.right-panel{width:var(--right-w);background:var(--bg-card);border-left:1px solid var(--border);overflow-y:auto;flex-shrink:0;transition:width .25s,opacity .25s;padding:16px;}
+.right-panel.hidden{width:0;padding:0;opacity:0;overflow:hidden;}
+.right-panel h4{font-size:12px;text-transform:uppercase;color:var(--text-dim);margin-bottom:12px;letter-spacing:.5px;font-weight:600;}
+.quick-link{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;color:var(--text-muted);cursor:pointer;font-size:13px;transition:all .15s;}
+.quick-link:hover{background:var(--bg-hover);color:var(--text);}
+.quick-link.active{color:var(--primary);background:rgba(14,165,233,.1);}
+
+/* ═══════ CARDS & STATS ═══════ */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px;}
+.stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;cursor:pointer;transition:all .2s;}
+.stat-card:hover{border-color:var(--primary);transform:translateY(-2px);}
+.stat-card .label{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.stat-card .value{font-size:28px;font-weight:800;}
+.stat-card .sub{font-size:12px;color:var(--text-muted);margin-top:4px;}
+.stat-card.blue .value{color:var(--primary);}
+.stat-card.green .value{color:var(--accent);}
+.stat-card.yellow .value{color:var(--warning);}
+.stat-card.red .value{color:var(--danger);}
+.stat-card.purple .value{color:var(--purple);}
+
+/* ═══════ TABLE ═══════ */
+.data-table{width:100%;border-collapse:collapse;font-size:13px;}
+.data-table th{text-align:left;padding:10px 12px;color:var(--text-dim);font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.5px;border-bottom:1px solid var(--border);background:var(--bg-card);position:sticky;top:0;z-index:1;}
+.data-table td{padding:10px 12px;border-bottom:1px solid var(--border);}
+.data-table tr:hover td{background:var(--bg-hover);}
+.data-table tr{cursor:pointer;}
+
+/* ═══════ BUTTONS ═══════ */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;border:none;transition:all .15s;width:auto;white-space:nowrap;}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-primary:hover{background:var(--primary-dark);}
+.btn-accent{background:var(--accent);color:#fff;}
+.btn-accent:hover{opacity:.9;}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-danger:hover{opacity:.9;}
+.btn-purple{background:var(--purple);color:#fff;}
+.btn-purple:hover{opacity:.9;}
+.btn-warning{background:var(--warning);color:#fff;}
+.btn-warning:hover{opacity:.9;}
+.btn-ghost{background:transparent;color:var(--text-muted);border:1px solid var(--border);}
+.btn-ghost:hover{color:var(--text);border-color:var(--text-dim);}
+.btn-sm{padding:5px 10px;font-size:12px;}
+.btn-lg{padding:12px 24px;font-size:15px;}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* ═══════ MODALS ═══════ */
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;width:90%;max-width:640px;max-height:85vh;overflow-y:auto;padding:24px;position:relative;}
+.modal.large{max-width:900px;}
+.modal.xlarge{max-width:1100px;}
+.modal h3{font-size:18px;margin-bottom:16px;}
+.modal-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--text-muted);font-size:24px;width:auto;padding:0;line-height:1;}
+.modal-close:hover{color:var(--text);}
+
+/* ═══════ FORMS ═══════ */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.form-grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;}
+.form-group{display:flex;flex-direction:column;gap:4px;}
+.form-group label{font-size:12px;color:var(--text-muted);font-weight:500;}
+.form-group.full{grid-column:1/-1;}
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);}
+
+/* ═══════ TABS ═══════ */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:16px;flex-wrap:wrap;}
+.tab{padding:10px 16px;color:var(--text-muted);cursor:pointer;font-size:13px;font-weight:500;border-bottom:2px solid transparent;transition:all .15s;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--primary);border-bottom-color:var(--primary);}
+
+/* ═══════ BADGES ═══════ */
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;}
+.badge-blue{background:rgba(14,165,233,.15);color:var(--primary);}
+.badge-green{background:rgba(16,185,129,.15);color:var(--accent);}
+.badge-yellow{background:rgba(245,158,11,.15);color:var(--warning);}
+.badge-red{background:rgba(239,68,68,.15);color:var(--danger);}
+.badge-purple{background:rgba(139,92,246,.15);color:var(--purple);}
+
+/* ═══════ SOAP NOTES ═══════ */
+.soap-section{margin-bottom:16px;position:relative;}
+.soap-section .soap-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;padding:4px 10px;border-radius:4px;display:inline-block;}
+.soap-s .soap-label{background:rgba(14,165,233,.15);color:var(--primary);}
+.soap-o .soap-label{background:rgba(16,185,129,.15);color:var(--accent);}
+.soap-a .soap-label{background:rgba(245,158,11,.15);color:var(--warning);}
+.soap-p .soap-label{background:rgba(139,92,246,.15);color:var(--purple);}
+
+/* ═══════ VITALS ═══════ */
+.vitals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px;margin:12px 0;}
+.vital-box{background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;}
+.vital-box .vital-label{font-size:10px;color:var(--text-dim);text-transform:uppercase;}
+.vital-box .vital-value{font-size:20px;font-weight:700;margin:4px 0;}
+.vital-box input{text-align:center;background:transparent;border:none;color:var(--text);font-size:18px;font-weight:700;padding:4px;width:100%;}
+.vital-box input:focus{outline:1px solid var(--primary);border-radius:4px;}
+
+/* ═══════ MIC BUTTONS ═══════ */
+.mic-btn{width:32px;height:32px;border-radius:50%;background:var(--bg-input);border:1px solid var(--border);color:var(--text-muted);font-size:14px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;padding:0;}
+.mic-btn:hover{border-color:var(--primary);color:var(--primary);}
+.mic-btn.recording{background:var(--danger);border-color:var(--danger);color:#fff;animation:pulse 1.5s infinite;}
+.mic-main{width:56px;height:56px;border-radius:50%;background:var(--danger);border:none;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;}
+.mic-main.recording{animation:pulse 1.5s infinite;}
+.mic-main.idle{background:var(--bg-input);border:2px solid var(--border);color:var(--text-muted);}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.4);}50%{box-shadow:0 0 0 12px rgba(239,68,68,0);}}
+
+/* ═══════ CARDS ═══════ */
+.rx-card,.encounter-card,.schedule-card{background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s;}
+.rx-card:hover,.encounter-card:hover,.schedule-card:hover{border-color:var(--primary);}
+.rx-card .rx-name{font-weight:600;font-size:14px;}
+.rx-card .rx-sig{font-size:12px;color:var(--text-muted);margin-top:2px;}
+.rx-card .rx-details{display:flex;gap:12px;margin-top:6px;font-size:11px;color:var(--text-dim);flex-wrap:wrap;}
+
+.encounter-card .enc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.encounter-card .enc-date{font-weight:600;}
+.encounter-card .enc-preview{font-size:12px;color:var(--text-muted);line-height:1.4;}
+
+/* ═══════ SCHEDULE ═══════ */
+.schedule-card{display:flex;align-items:center;gap:16px;padding:14px 16px;}
+.schedule-card .time{font-size:14px;font-weight:700;color:var(--primary);min-width:70px;}
+.schedule-card .patient-info{flex:1;}
+.schedule-card .patient-info strong{display:block;font-size:14px;}
+.schedule-card .visit-type{font-size:12px;color:var(--text-dim);}
+.schedule-card .status{font-size:11px;padding:4px 10px;border-radius:12px;font-weight:600;}
+.status-checked-in{background:rgba(16,185,129,.15);color:var(--accent);}
+.status-scheduled{background:rgba(14,165,233,.15);color:var(--primary);}
+.status-new{background:rgba(139,92,246,.15);color:var(--purple);}
+.status-completed{background:rgba(100,116,139,.15);color:var(--text-dim);}
+.status-no-show{background:rgba(239,68,68,.15);color:var(--danger);}
+
+/* ═══════ SECTION TITLE ═══════ */
+.section-title{font-size:16px;font-weight:700;margin:24px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+
+/* ═══════ EMPTY STATE ═══════ */
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-dim);}
+.empty-state .empty-icon{font-size:48px;margin-bottom:12px;}
+
+/* ═══════ CALCULATOR CARDS ═══════ */
+.calc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;}
+.calc-card{background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:16px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.calc-card:hover{border-color:var(--primary);transform:translateY(-2px);}
+.calc-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;}
+.calc-card.endo::before{background:var(--purple);}
+.calc-card.cardio::before{background:var(--danger);}
+.calc-card.renal::before{background:var(--warning);}
+.calc-card.general::before{background:var(--accent);}
+.calc-card.hepatic::before{background:var(--orange);}
+.calc-card .calc-icon{font-size:24px;margin-bottom:8px;}
+.calc-card .calc-name{font-weight:600;font-size:14px;margin-bottom:4px;}
+.calc-card .calc-desc{font-size:12px;color:var(--text-dim);}
+.calc-card .calc-badge{position:absolute;top:8px;right:8px;font-size:9px;padding:2px 6px;border-radius:4px;font-weight:700;text-transform:uppercase;}
+
+/* ═══════ INTEGRATION CARDS ═══════ */
+.integration-card{background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:16px;display:flex;align-items:center;gap:12px;}
+.integration-card .int-icon{font-size:28px;}
+.integration-card .int-info{flex:1;}
+.integration-card .int-name{font-weight:600;font-size:14px;}
+.integration-card .int-desc{font-size:12px;color:var(--text-muted);}
+
+/* ═══════ CHART BARS ═══════ */
+.chart-bar{height:24px;background:var(--bg-input);border-radius:4px;overflow:hidden;margin:4px 0;}
+.chart-fill{height:100%;border-radius:4px;transition:width .5s;}
+.metric-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);}
+.metric-label{font-size:13px;color:var(--text-muted);}
+.metric-value{font-size:14px;font-weight:700;}
+
+/* ═══════ ACTIVITY ═══════ */
+.activity-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.activity-dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex-shrink:0;}
+.activity-text{font-size:13px;}
+.activity-time{font-size:11px;color:var(--text-dim);}
+
+/* ═══════ TEMPLATES ═══════ */
+.template-card{background:var(--bg-input);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:10px;cursor:pointer;transition:border-color .15s;}
+.template-card:hover{border-color:var(--primary);}
+.template-card .template-name{font-weight:600;font-size:14px;margin-bottom:4px;}
+.template-card .template-desc{font-size:12px;color:var(--text-dim);}
+.template-card .template-tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.template-card .template-tags span{font-size:10px;padding:2px 6px;border-radius:4px;background:var(--bg);color:var(--text-dim);}
+
+/* ═══════ RESPONSIVE ═══════ */
+@media(max-width:1200px){
+  .right-panel{width:260px;}
+}
+@media(max-width:900px){
+  .sidebar{position:fixed;left:-260px;height:100vh;z-index:1000;transition:left .3s;}
+  .sidebar.open{left:0;}
+  .sidebar.mini{width:var(--sidebar-w);}
+  .right-panel{width:0;padding:0;opacity:0;overflow:hidden;}
+  .mobile-toggle{display:flex !important;}
+}
+.mobile-toggle{display:none;position:fixed;bottom:20px;left:20px;width:50px;height:50px;border-radius:50%;background:var(--primary);border:none;color:white;font-size:20px;z-index:999;box-shadow:0 4px 12px rgba(14,165,233,.3);}
+.overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:999;}
+.overlay.show{display:block;}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- Mobile Toggle -->
+  <button class="mobile-toggle" onclick="toggleMobileSidebar()">☰</button>
+  <div class="overlay" id="overlay" onclick="toggleMobileSidebar()"></div>
+  
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">💙</span>
+        <span class="logo-text">Amor Medical</span>
+      </div>
+      <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle sidebar">☰</button>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-item active" onclick="navigate('dashboard')" data-nav="dashboard">
+          <span class="icon">🏠</span><span class="nav-label">Dashboard</span>
+        </div>
+        <div class="nav-item" onclick="navigate('executive')" data-nav="executive">
+          <span class="icon">📊</span><span class="nav-label">Executive View</span>
+        </div>
+      </div>
+      
+      <div class="nav-section">
+        <h3>Clinical</h3>
+        <div class="nav-item" onclick="navigate('patients')" data-nav="patients">
+          <span class="icon">👥</span><span class="nav-label">Patients</span>
+          <span class="badge" id="patientCount">0</span>
+        </div>
+        <div class="nav-item" onclick="navigate('appointments')" data-nav="appointments">
+          <span class="icon">📅</span><span class="nav-label">Appointments</span>
+          <span class="badge hot" id="apptCount">0</span>
+        </div>
+        <div class="nav-item" onclick="navigate('encounters')" data-nav="encounters">
+          <span class="icon">📋</span><span class="nav-label">Encounters</span>
+        </div>
+        <div class="nav-item" onclick="navigate('inbox')" data-nav="inbox">
+          <span class="icon">📥</span><span class="nav-label">Inbox</span>
+          <span class="badge" id="inboxCount">0</span>
+        </div>
+      </div>
+      
+      <div class="nav-section">
+        <h3>Clinical Tools</h3>
+        <div class="nav-item" onclick="navigate('calculators')" data-nav="calculators">
+          <span class="icon">🧮</span><span class="nav-label">EndoCalc</span>
+          <span class="badge">41</span>
+        </div>
+        <div class="nav-item" onclick="navigate('prescriptions')" data-nav="prescriptions">
+          <span class="icon">💊</span><span class="nav-label">Prescriptions</span>
+        </div>
+        <div class="nav-item" onclick="navigate('labs')" data-nav="labs">
+          <span class="icon">🔬</span><span class="nav-label">Lab Orders</span>
+        </div>
+        <div class="nav-item" onclick="navigate('templates')" data-nav="templates">
+          <span class="icon">📝</span><span class="nav-label">Note Templates</span>
+        </div>
+      </div>
+      
+      <div class="nav-section">
+        <h3>Practice</h3>
+        <div class="nav-item" onclick="navigate('providers')" data-nav="providers">
+          <span class="icon">🩺</span><span class="nav-label">Providers</span>
+        </div>
+        <div class="nav-item" onclick="navigate('practices')" data-nav="practices">
+          <span class="icon">🏥</span><span class="nav-label">Practices</span>
+        </div>
+        <div class="nav-item" onclick="navigate('billing')" data-nav="billing">
+          <span class="icon">💰</span><span class="nav-label">Billing & CPT</span>
+        </div>
+        <div class="nav-item" onclick="navigate('credentialing')" data-nav="credentialing">
+          <span class="icon">📜</span><span class="nav-label">Credentialing</span>
+        </div>
+        <div class="nav-item" onclick="navigate('integrations')" data-nav="integrations">
+          <span class="icon">🔌</span><span class="nav-label">Integrations</span>
+        </div>
+        <div class="nav-item" onclick="navigate('settings')" data-nav="settings">
+          <span class="icon">⚙️</span><span class="nav-label">Settings</span>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="avatar" id="userAvatar">RG</div>
+        <div class="user-details">
+          <span class="name" id="userName">Dr. Gonzalez</span>
+          <span class="role" id="userRole">Endocrinology</span>
+        </div>
+      </div>
+      <p class="version">v3.0.0 · Built by Ashley 🌿</p>
+    </div>
+  </nav>
+  
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    <div class="topbar">
+      <h2 id="page-title">Dashboard</h2>
+      <div class="spacer"></div>
+      <input type="text" class="topbar-search" placeholder="Search patients, providers, encounters..." id="globalSearch" onkeyup="handleGlobalSearch(event)">
+      <div class="role-badge" id="roleBadge">Agency Admin</div>
+    </div>
+    <div class="content-area">
+      <div class="content" id="content"></div>
+      <div class="right-panel hidden" id="rightPanel"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// AMOR MEDICAL EMR v3.0 - COMPLETE UNIFIED PLATFORM
+// ═══════════════════════════════════════════════════════════════
+
+const DB_KEY='amor_emr_db_v3';
+let db;
+function loadDB(){const r=localStorage.getItem(DB_KEY);if(r){db=JSON.parse(r);return;}seedDB();}
+function saveDB(){localStorage.setItem(DB_KEY,JSON.stringify(db));updateBadges();}
+function genId(){return Date.now().toString(36)+Math.random().toString(36).substr(2,6);}
+
+function seedDB(){
+  const prIds=[genId(),genId(),genId()];
+  const pvIds=[genId(),genId(),genId(),genId()];
+  const ptIds=[genId(),genId(),genId(),genId(),genId(),genId()];
+  const today=new Date().toISOString().split('T')[0];
+  
+  db={
+    currentRole:'admin',
+    currentUser:{id:pvIds[2],name:'Dr. Michelle Lopez',specialty:'Endocrinology'},
+    
+    practices:[
+      {id:prIds[0],name:'IROSM',street:'123 Sports Medicine Blvd',city:'Miami',state:'FL',zip:'33101',phone:'(305) 555-0101',npi:'1234567890',taxId:'12-3456789',specialty:'Orthopedics & Sports Medicine',createdAt:new Date().toISOString()},
+      {id:prIds[1],name:'Javier Baez Cardiology',street:'456 Heart Ave',city:'Miami',state:'FL',zip:'33102',phone:'(305) 555-0202',npi:'2345678901',taxId:'23-4567890',specialty:'Cardiology',createdAt:new Date().toISOString()},
+      {id:prIds[2],name:'Amor Medical',street:'789 Wellness Dr',city:'Miami',state:'FL',zip:'33103',phone:'(786) 977-3299',npi:'3456789012',taxId:'34-5678901',specialty:'Endocrinology & Primary Care',createdAt:new Date().toISOString()}
+    ],
+    
+    providers:[
+      {id:pvIds[0],name:'Dr. Jorge Gonzalez, MD',npi:'1111111111',dea:'AG1234567',specialty:'Orthopedic & Sports Medicine',license:'MD-FL-12345',practiceId:prIds[0],role:'provider',email:'jorge@irosm.com',phone:'(305) 555-1001',createdAt:new Date().toISOString()},
+      {id:pvIds[1],name:'Jorge Gonzalez, NP',npi:'2222222222',dea:'MG2345678',specialty:'Nurse Practitioner - Cardiology',license:'NP-FL-23456',practiceId:prIds[1],role:'provider',email:'jgonzalez@baezcard.com',phone:'(305) 555-1002',createdAt:new Date().toISOString()},
+      {id:pvIds[2],name:'Dr. Michelle Lopez',npi:'3333333333',dea:'ML3456789',specialty:'Endocrinology',license:'MD-FL-34567',practiceId:prIds[2],role:'provider',email:'mlopez@amormedical.com',phone:'(786) 977-3299',createdAt:new Date().toISOString()},
+      {id:pvIds[3],name:'Dr. Ania Mora, NP',npi:'4444444444',dea:'AM4567890',specialty:'Primary Care',license:'NP-FL-45678',practiceId:prIds[2],role:'provider',email:'amora@amormedical.com',phone:'(786) 977-3300',createdAt:new Date().toISOString()}
+    ],
+    
+    patients:[
+      {id:ptIds[0],firstName:'Roger',lastName:'Gonzalez',dob:'1985-03-15',gender:'Male',phone:'(786) 977-3299',email:'roger@example.com',street:'100 Palm Dr',city:'Miami',state:'FL',zip:'33101',insurancePrimary:'Blue Cross Blue Shield',insuranceId:'BCBS-001234',insuranceSecondary:'',insuranceSecondaryId:'',emergencyName:'Maria Gonzalez',emergencyPhone:'(305) 555-9999',emergencyRelation:'Spouse',pharmacy:'CVS Pharmacy — 1200 Brickell Ave, Miami FL 33131',pharmacyPhone:'(305) 555-7700',practiceId:prIds[2],providerId:pvIds[2],allergies:['Penicillin','Sulfa'],pmh:['Hypertension','Type 2 Diabetes'],createdAt:new Date().toISOString()},
+      {id:ptIds[1],firstName:'Maria',lastName:'Santos',dob:'1972-08-22',gender:'Female',phone:'(305) 555-1111',email:'maria.santos@email.com',street:'200 Ocean Blvd',city:'Miami',state:'FL',zip:'33102',insurancePrimary:'Aetna',insuranceId:'AET-005678',emergencyName:'Carlos Santos',emergencyPhone:'(305) 555-8888',emergencyRelation:'Husband',pharmacy:'Walgreens — 300 Collins Ave, Miami Beach FL 33139',pharmacyPhone:'(305) 555-3300',practiceId:prIds[2],providerId:pvIds[2],allergies:['None known'],pmh:['Type 2 Diabetes','Hypothyroidism'],createdAt:new Date().toISOString()},
+      {id:ptIds[2],firstName:'James',lastName:'Chen',dob:'1965-11-03',gender:'Male',phone:'(305) 555-2222',email:'jchen@email.com',street:'300 Bayshore Dr',city:'Miami',state:'FL',zip:'33103',insurancePrimary:'United Healthcare',insuranceId:'UHC-009012',emergencyName:'Linda Chen',emergencyPhone:'(305) 555-7777',emergencyRelation:'Wife',pharmacy:'Publix Pharmacy — 450 Coral Way, Miami FL 33145',pharmacyPhone:'(305) 555-4400',practiceId:prIds[2],providerId:pvIds[2],allergies:['Ibuprofen'],pmh:['Hyperthyroidism','Graves Disease'],createdAt:new Date().toISOString()},
+      {id:ptIds[3],firstName:'Ana',lastName:'Rodriguez',dob:'1990-05-18',gender:'Female',phone:'(305) 555-3333',email:'ana.rod@email.com',street:'400 Coral Way',city:'Miami',state:'FL',zip:'33104',insurancePrimary:'Cigna',insuranceId:'CIG-003456',insuranceSecondary:'Medicare',insuranceSecondaryId:'MCR-789012',emergencyName:'Luis Rodriguez',emergencyPhone:'(305) 555-6666',emergencyRelation:'Father',pharmacy:'Walgreens — 500 SW 8th St, Miami FL 33130',pharmacyPhone:'(305) 555-5500',practiceId:prIds[2],providerId:pvIds[3],allergies:['Latex'],pmh:['PCOS','Insulin Resistance'],createdAt:new Date().toISOString()},
+      {id:ptIds[4],firstName:'Robert',lastName:'Kim',dob:'1958-02-14',gender:'Male',phone:'(305) 555-4444',email:'rkim@email.com',street:'500 Flagler St',city:'Miami',state:'FL',zip:'33105',insurancePrimary:'Medicare',insuranceId:'MCR-111222',emergencyName:'Susan Kim',emergencyPhone:'(305) 555-5555',emergencyRelation:'Wife',pharmacy:'CVS Pharmacy — 600 Biscayne Blvd, Miami FL 33132',pharmacyPhone:'(305) 555-6600',practiceId:prIds[2],providerId:pvIds[2],allergies:['Shellfish'],pmh:['Osteoporosis','Vitamin D Deficiency'],createdAt:new Date().toISOString()},
+      {id:ptIds[5],firstName:'Lisa',lastName:'Johnson',dob:'1988-09-30',gender:'Female',phone:'(305) 555-7777',email:'ljohnson@email.com',street:'700 NE 2nd Ave',city:'Miami',state:'FL',zip:'33106',insurancePrimary:'Humana',insuranceId:'HUM-333444',emergencyName:'Michael Johnson',emergencyPhone:'(305) 555-8899',emergencyRelation:'Brother',pharmacy:'Walgreens — 800 NW 7th St, Miami FL 33136',pharmacyPhone:'(305) 555-9900',practiceId:prIds[2],providerId:pvIds[2],allergies:['Aspirin'],pmh:['Adrenal Insufficiency','Hashimoto Thyroiditis'],createdAt:new Date().toISOString()}
+    ],
+    
+    appointments:[
+      {id:genId(),patientId:ptIds[1],providerId:pvIds[2],practiceId:prIds[2],date:today,time:'09:00',duration:30,type:'follow-up',reason:'Diabetes Follow-up',status:'checked-in'},
+      {id:genId(),patientId:ptIds[2],providerId:pvIds[2],practiceId:prIds[2],date:today,time:'09:30',duration:30,type:'consult',reason:'Thyroid Consult',status:'scheduled'},
+      {id:genId(),patientId:ptIds[3],providerId:pvIds[2],practiceId:prIds[2],date:today,time:'10:00',duration:45,type:'new-patient',reason:'New Patient - PCOS',status:'scheduled'},
+      {id:genId(),patientId:ptIds[4],providerId:pvIds[2],practiceId:prIds[2],date:today,time:'10:45',duration:30,type:'follow-up',reason:'Osteoporosis Review',status:'scheduled'},
+      {id:genId(),patientId:ptIds[5],providerId:pvIds[2],practiceId:prIds[2],date:today,time:'11:30',duration:30,type:'follow-up',reason:'Adrenal Follow-up',status:'scheduled'},
+      {id:genId(),patientId:ptIds[0],providerId:pvIds[2],practiceId:prIds[2],date:today,time:'13:00',duration:30,type:'follow-up',reason:'DM & HTN Follow-up',status:'scheduled'},
+      {id:genId(),patientId:ptIds[1],providerId:pvIds[3],practiceId:prIds[2],date:today,time:'14:00',duration:30,type:'telehealth',reason:'Medication Review',status:'scheduled'},
+      {id:genId(),patientId:ptIds[2],providerId:pvIds[2],practiceId:prIds[2],date:today,time:'15:00',duration:30,type:'follow-up',reason:'Labs Review',status:'scheduled'}
+    ],
+    
+    encounters:[
+      {id:genId(),patientId:ptIds[0],providerId:pvIds[2],practiceId:prIds[2],date:'2026-03-20',type:'in-office',noteType:'Follow-Up',chiefComplaint:'Follow-up for diabetes management',subjective:'Patient reports improved blood glucose readings. Occasional morning hyperglycemia. Compliant with metformin. Denies polyuria/polydipsia.',objective:'Alert, oriented. BMI 28.2. Skin warm/dry. No acanthosis.',assessment:'Type 2 DM — improved control. A1C pending.',plan:'Continue metformin 1000mg BID. Recheck A1C in 3 months. Reinforce diet/exercise.',vitals:{bp:'128/82',hr:'76',temp:'98.4',spo2:'98',weight:'185',height:'70'},icd10:'E11.65',cpt:'99214',status:'signed',signedAt:'2026-03-20T16:00:00Z'},
+      {id:genId(),patientId:ptIds[1],providerId:pvIds[2],practiceId:prIds[2],date:'2026-03-18',type:'in-office',noteType:'Follow-Up',chiefComplaint:'Diabetes and thyroid follow-up',subjective:'Well-controlled glucose. Energy improved on levothyroxine.',objective:'Thyroid non-tender. Weight stable.',assessment:'T2DM well-controlled. Hypothyroidism on replacement.',plan:'Continue current regimen. Recheck TSH in 6 weeks.',vitals:{bp:'124/78',hr:'72',temp:'98.2',spo2:'99',weight:'165',height:'64'},icd10:'E11.65, E03.9',cpt:'99214',status:'signed',signedAt:'2026-03-18T15:00:00Z'},
+      {id:genId(),patientId:ptIds[2],providerId:pvIds[2],practiceId:prIds[2],date:'2026-03-15',type:'telehealth',noteType:'Follow-Up',chiefComplaint:'Hyperthyroid medication adjustment',subjective:'Palpitations improved. Still occasional tremor.',objective:'Virtual exam — appears comfortable. HR 88.',assessment:'Graves hyperthyroidism — improving on methimazole.',plan:'Continue methimazole 10mg BID. Recheck TFTs in 4 weeks.',vitals:{hr:'88'},icd10:'E05.00',cpt:'99214',status:'signed',signedAt:'2026-03-15T14:00:00Z'}
+    ],
+    
+    prescriptions:[
+      {id:genId(),patientId:ptIds[0],providerId:pvIds[2],medication:'Metformin',dose:'1000',unit:'mg',frequency:'BID',route:'Oral',quantity:60,refills:5,daw:false,sig:'Take 1 tablet by mouth twice daily with meals',status:'active',writtenDate:'2026-03-20'},
+      {id:genId(),patientId:ptIds[0],providerId:pvIds[3],medication:'Lisinopril',dose:'20',unit:'mg',frequency:'QD',route:'Oral',quantity:30,refills:11,daw:false,sig:'Take 1 tablet by mouth once daily',status:'active',writtenDate:'2026-03-10'},
+      {id:genId(),patientId:ptIds[1],providerId:pvIds[2],medication:'Levothyroxine',dose:'75',unit:'mcg',frequency:'QD',route:'Oral',quantity:30,refills:11,daw:true,sig:'Take 1 tablet by mouth every morning on empty stomach',status:'active',writtenDate:'2026-03-18'},
+      {id:genId(),patientId:ptIds[2],providerId:pvIds[2],medication:'Methimazole',dose:'10',unit:'mg',frequency:'BID',route:'Oral',quantity:60,refills:3,daw:false,sig:'Take 1 tablet by mouth twice daily',status:'active',writtenDate:'2026-03-15'},
+      {id:genId(),patientId:ptIds[3],providerId:pvIds[3],medication:'Metformin ER',dose:'500',unit:'mg',frequency:'BID',route:'Oral',quantity:60,refills:5,daw:false,sig:'Take 1 tablet by mouth twice daily with meals',status:'active',writtenDate:'2026-03-12'}
+    ],
+    
+    labOrders:[
+      {id:genId(),patientId:ptIds[0],providerId:pvIds[2],vendor:'Quest Diagnostics',tests:['CBC','CMP','A1C','Lipid Panel'],orderedDate:'2026-03-20',status:'resulted',results:'A1C: 7.2%, FBG: 132, TC: 198, LDL: 118, HDL: 52, TG: 140',icd10:'E11.65'},
+      {id:genId(),patientId:ptIds[2],providerId:pvIds[2],vendor:'LabCorp',tests:['TSH','Free T4','Free T3','TPO Ab'],orderedDate:'2026-03-15',status:'pending',results:'',icd10:'E05.00'},
+      {id:genId(),patientId:ptIds[3],providerId:pvIds[2],vendor:'Quest Diagnostics',tests:['FSH','LH','Estradiol','Testosterone','DHEA-S'],orderedDate:'2026-03-22',status:'pending',results:'',icd10:'E28.2'}
+    ],
+    
+    inboxMessages:[
+      {id:genId(),type:'lab-result',patientId:ptIds[0],subject:'Lab Results Ready - A1C',message:'A1C result: 7.2%. Improved from previous 7.8%.',date:'2026-03-24',read:false,priority:'normal'},
+      {id:genId(),type:'rx-refill',patientId:ptIds[1],subject:'Refill Request - Levothyroxine',message:'Patient requests refill of Levothyroxine 75mcg.',date:'2026-03-24',read:false,priority:'normal'},
+      {id:genId(),type:'message',patientId:ptIds[2],subject:'Question about medication',message:'Patient asking if they can take methimazole with food.',date:'2026-03-23',read:true,priority:'normal'},
+      {id:genId(),type:'urgent',patientId:ptIds[5],subject:'Abnormal Cortisol Level',message:'AM Cortisol returned critically low at 1.2. Patient on hydrocortisone.',date:'2026-03-24',read:false,priority:'high'}
+    ],
+    
+    integrations:[
+      {id:genId(),name:'Quest Diagnostics',type:'lab',status:'connected',apiKey:'',endpoint:'https://api.questdiagnostics.com/v1',notes:'Primary lab vendor'},
+      {id:genId(),name:'LabCorp',type:'lab',status:'configured',apiKey:'',endpoint:'https://api.labcorp.com/v1',notes:'Secondary lab vendor'},
+      {id:genId(),name:'Surescripts',type:'escript',status:'pending',apiKey:'',endpoint:'',notes:'E-prescribing network'},
+      {id:genId(),name:'Rico Cloud CRM',type:'crm',status:'connected',apiKey:'',endpoint:'https://api.ricocloud.net/v1',notes:'Patient intake forms'},
+      {id:genId(),name:'Stripe',type:'billing',status:'pending',apiKey:'',endpoint:'',notes:'Payment processing'}
+    ],
+    
+    noteTemplates:[
+      {id:genId(),name:'Diabetes Follow-Up',category:'Endocrine',desc:'Standard DM management visit',template:'CHIEF COMPLAINT:\nDiabetes mellitus follow-up\n\nHISTORY OF PRESENT ILLNESS:\n[AGE] year old with Type [1/2] DM.\nDuration: \nLast A1C: % ([DATE])\n\nGLUCOSE CONTROL:\n- Fasting range: \n- Post-meal range: \n- Hypoglycemia episodes: \n\nCURRENT REGIMEN:\n- Oral agents: \n- Insulin: \n\nSUBJECTIVE:\n\nOBJECTIVE:\nVitals: BP / , HR , Wt kg\n\nASSESSMENT:\n1. Type [1/2] DM - A1C: %\n\nPLAN:\n1. \n2. Labs: \n3. Follow-up: '},
+      {id:genId(),name:'Thyroid Follow-Up',category:'Endocrine',desc:'Hypo/hyperthyroid management',template:'CHIEF COMPLAINT:\n[Hypothyroidism/Hyperthyroidism] follow-up\n\nHISTORY OF PRESENT ILLNESS:\n[AGE] year old with [condition].\nDuration: \nCurrent medication: \n\nSYMPTOMS:\nHypo: □ Fatigue □ Weight gain □ Cold intolerance □ Constipation\nHyper: □ Weight loss □ Tremor □ Palpitations □ Heat intolerance\n\nMEDICATION COMPLIANCE:\n- Taking on empty stomach: □ Yes □ No\n\nSUBJECTIVE:\n\nOBJECTIVE:\nThyroid exam: \n\nASSESSMENT:\n\nPLAN:\n1. \n2. Labs: TSH, Free T4\n3. Follow-up: '},
+      {id:genId(),name:'New Patient - Endocrine',category:'Endocrine',desc:'Comprehensive new patient eval',template:'CHIEF COMPLAINT:\n[CONDITION] - New patient evaluation\n\nHISTORY OF PRESENT ILLNESS:\n[AGE] year old [SEX] with [CONDITION] presenting for evaluation.\nDuration: \nSymptoms: \nPrior workup: \n\nREVIEW OF SYSTEMS:\n□ Fatigue □ Weight change □ Temperature intolerance\n□ Palpitations □ Tremor □ Hair/skin changes\n\nPAST MEDICAL HISTORY:\n\nFAMILY HISTORY:\n- Thyroid disease: \n- Diabetes: \n\nSOCIAL HISTORY:\n- Occupation: \n- Tobacco/Alcohol: \n\nMEDICATIONS:\n\nALLERGIES:\n\nPHYSICAL EXAM:\nVitals: BP / , HR , Wt kg, Ht cm\nGeneral: \nThyroid: \n\nASSESSMENT:\n\nPLAN:\n1. Labs: \n2. '},
+      {id:genId(),name:'PCOS Evaluation',category:'Endocrine',desc:'Polycystic ovary syndrome',template:'CHIEF COMPLAINT:\nPCOS evaluation/follow-up\n\nHISTORY OF PRESENT ILLNESS:\n[AGE] year old female with [suspected/diagnosed] PCOS.\n\nMENSTRUAL HISTORY:\n- LMP: \n- Cycle length: \n- Regularity: □ Regular □ Irregular □ Amenorrhea\n\nSYMPTOMS:\n□ Hirsutism □ Acne □ Hair loss\n□ Weight gain □ Difficulty losing weight\n□ Infertility concerns\n\nOBJECTIVE:\nBMI: \nAcanthosis nigricans: □ Yes □ No\nHirsutism score: \n\nLABORATORY:\nTestosterone: \nDHEA-S: \nLH/FSH: \n17-OHP: \n\nASSESSMENT:\n\nPLAN:\n1. \n2. '},
+      {id:genId(),name:'Adrenal Evaluation',category:'Endocrine',desc:'Adrenal insufficiency/Cushing',template:'CHIEF COMPLAINT:\nAdrenal evaluation\n\nHISTORY OF PRESENT ILLNESS:\n\nSYMPTOMS:\nInsufficiency: □ Fatigue □ Weight loss □ Salt craving □ Hyperpigmentation\nExcess: □ Weight gain □ Easy bruising □ Striae □ Weakness\n\nMEDICATIONS:\n- Steroids: \n\nLABORATORY:\nAM Cortisol: \nACTH: \n24hr UFC: \n\nASSESSMENT:\n\nPLAN:\n1. '}
+    ],
+    
+    noteTypes:['SOAP Note','H&P','Progress Note','Follow-Up','Annual Physical','New Problem','Procedure Note','Consultation','Discharge Summary','Telehealth Visit','Phone Encounter'],
+    encounterTypes:['in-office','telehealth','phone'],
+    
+    medications:[
+      {name:'Metformin',doses:['500mg','850mg','1000mg'],routes:['Oral']},
+      {name:'Metformin ER',doses:['500mg','750mg','1000mg'],routes:['Oral']},
+      {name:'Lisinopril',doses:['5mg','10mg','20mg','40mg'],routes:['Oral']},
+      {name:'Amlodipine',doses:['2.5mg','5mg','10mg'],routes:['Oral']},
+      {name:'Atorvastatin',doses:['10mg','20mg','40mg','80mg'],routes:['Oral']},
+      {name:'Levothyroxine',doses:['25mcg','50mcg','75mcg','88mcg','100mcg','112mcg','125mcg','137mcg','150mcg'],routes:['Oral']},
+      {name:'Methimazole',doses:['5mg','10mg','20mg'],routes:['Oral']},
+      {name:'PTU',doses:['50mg','100mg'],routes:['Oral']},
+      {name:'Hydrocortisone',doses:['5mg','10mg','20mg'],routes:['Oral']},
+      {name:'Prednisone',doses:['5mg','10mg','20mg','50mg'],routes:['Oral']},
+      {name:'Dexamethasone',doses:['0.5mg','0.75mg','1mg','4mg'],routes:['Oral']},
+      {name:'Fludrocortisone',doses:['0.1mg'],routes:['Oral']},
+      {name:'Spironolactone',doses:['25mg','50mg','100mg'],routes:['Oral']},
+      {name:'Empagliflozin',doses:['10mg','25mg'],routes:['Oral']},
+      {name:'Semaglutide',doses:['0.25mg','0.5mg','1mg','2mg'],routes:['Subcutaneous']},
+      {name:'Dulaglutide',doses:['0.75mg','1.5mg','3mg','4.5mg'],routes:['Subcutaneous']},
+      {name:'Insulin Glargine',doses:['100units/mL'],routes:['Subcutaneous']},
+      {name:'Insulin Lispro',doses:['100units/mL'],routes:['Subcutaneous']},
+      {name:'Testosterone Cypionate',doses:['100mg/mL','200mg/mL'],routes:['Intramuscular']},
+      {name:'Estradiol',doses:['0.5mg','1mg','2mg'],routes:['Oral','Transdermal']},
+      {name:'Progesterone',doses:['100mg','200mg'],routes:['Oral']},
+      {name:'Alendronate',doses:['35mg','70mg'],routes:['Oral']},
+      {name:'Vitamin D3',doses:['1000IU','2000IU','5000IU','50000IU'],routes:['Oral']},
+      {name:'Calcium Carbonate',doses:['500mg','600mg','1000mg'],routes:['Oral']}
+    ]
+  };
+  saveDB();
+}
+
+// ═══════════════════════════════════════════
+// STATE & NAVIGATION
+// ═══════════════════════════════════════════
+let currentPage='dashboard';
+let selectedPatient=null;
+let selectedPatientTab='demographics';
+let modalStack=[];
+let activeFieldDictation=null;
+
+function navigate(page){
+  currentPage=page;
+  if(page!=='patient-detail') selectedPatient=null;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const ni=document.querySelector(`[data-nav="${page}"]`);
+  if(ni) ni.classList.add('active');
+  closeMobileSidebar();
+  render();
+}
+
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('mini');}
+function toggleMobileSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeMobileSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+function setPageTitle(t){document.getElementById('page-title').textContent=t;}
+function fmtAddr(o){return [o.street,o.city,o.state,o.zip].filter(Boolean).join(', ');}
+
+function updateBadges(){
+  document.getElementById('patientCount').textContent=db.patients.length;
+  const today=new Date().toISOString().split('T')[0];
+  document.getElementById('apptCount').textContent=db.appointments.filter(a=>a.date===today).length;
+  document.getElementById('inboxCount').textContent=db.inboxMessages.filter(m=>!m.read).length;
+}
+
+function handleGlobalSearch(e){
+  if(e.key==='Enter'){
+    const q=e.target.value.trim().toLowerCase();
+    if(!q) return;
+    const f=db.patients.find(p=>(p.firstName+' '+p.lastName).toLowerCase().includes(q));
+    if(f){openPatientDetail(f.id);}else{navigate('patients');}
+  }
+}
+
+// ═══════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════
+function render(){
+  const c=document.getElementById('content'),rp=document.getElementById('rightPanel');
+  rp.classList.add('hidden');
+  switch(currentPage){
+    case 'dashboard': renderDashboard(c); break;
+    case 'executive': renderExecutive(c); break;
+    case 'patients': renderPatients(c); break;
+    case 'patient-detail': renderPatientDetail(c); renderPatientRightPanel(rp); break;
+    case 'appointments': renderAppointments(c); break;
+    case 'encounters': renderEncounters(c); break;
+    case 'inbox': renderInbox(c); break;
+    case 'providers': renderProviders(c); break;
+    case 'practices': renderPractices(c); break;
+    case 'prescriptions': renderPrescriptions(c); break;
+    case 'labs': renderLabs(c); break;
+    case 'calculators': renderCalculators(c); break;
+    case 'templates': renderTemplates(c); break;
+    case 'billing': renderBilling(c); break;
+    case 'credentialing': renderCredentialing(c); break;
+    case 'integrations': renderIntegrations(c); break;
+    case 'settings': renderSettings(c); break;
+  }
+}
+
+// ═══════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════
+function renderDashboard(c){
+  setPageTitle('Dashboard');
+  const today=new Date().toISOString().split('T')[0];
+  const todayAppts=db.appointments.filter(a=>a.date===today).sort((a,b)=>a.time.localeCompare(b.time));
+  const unreadInbox=db.inboxMessages.filter(m=>!m.read).length;
+  const activeRx=db.prescriptions.filter(p=>p.status==='active').length;
+  const pendingLabs=db.labOrders.filter(l=>l.status==='pending').length;
+  const greeting=getGreeting();
+  
+  c.innerHTML=`
+    <div style="margin-bottom:24px;">
+      <h1 style="font-size:28px;font-weight:800;margin-bottom:4px;">${greeting}, Dr. ${db.currentUser?.name?.split(' ').pop() || 'Provider'}</h1>
+      <p style="color:var(--text-muted);font-size:14px;">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</p>
+    </div>
+    
+    <div class="stats-grid">
+      <div class="stat-card blue" onclick="navigate('appointments')"><div class="label">Today's Appointments</div><div class="value">${todayAppts.length}</div><div class="sub">Click to view schedule</div></div>
+      <div class="stat-card green" onclick="navigate('patients')"><div class="label">Total Patients</div><div class="value">${db.patients.length}</div><div class="sub">${db.practices.length} practices</div></div>
+      <div class="stat-card yellow" onclick="navigate('inbox')"><div class="label">Inbox</div><div class="value">${unreadInbox}</div><div class="sub">unread messages</div></div>
+      <div class="stat-card purple" onclick="navigate('labs')"><div class="label">Pending Labs</div><div class="value">${pendingLabs}</div></div>
+      <div class="stat-card red" onclick="navigate('prescriptions')"><div class="label">Active Rx</div><div class="value">${activeRx}</div></div>
+    </div>
+    
+    <div class="btn-group" style="margin-bottom:24px;">
+      <button class="btn btn-primary btn-lg" onclick="showNewPatientModal()">➕ New Patient</button>
+      <button class="btn btn-accent btn-lg" onclick="showNewEncounterModal()">📋 New Encounter</button>
+      <button class="btn btn-purple" onclick="navigate('calculators')">🧮 EndoCalc</button>
+    </div>
+    
+    <div class="section-title">📅 Today's Schedule</div>
+    ${todayAppts.length?todayAppts.map(a=>{
+      const p=db.patients.find(x=>x.id===a.patientId);
+      const statusClass={'checked-in':'status-checked-in','scheduled':'status-scheduled','completed':'status-completed','no-show':'status-no-show'}[a.status]||'status-scheduled';
+      const typeIcon=a.type==='telehealth'?'💻':a.type==='new-patient'?'🆕':'🏥';
+      return `<div class="schedule-card" onclick="openPatientDetail('${a.patientId}')">
+        <div class="time">${formatTime(a.time)}</div>
+        <div class="patient-info"><strong>${typeIcon} ${p?p.firstName+' '+p.lastName:'Unknown'}</strong><span class="visit-type">${a.reason}</span></div>
+        <div class="status ${statusClass}">${a.status.replace('-',' ')}</div>
+      </div>`;
+    }).join(''):'<div class="empty-state"><div class="empty-icon">📅</div><p>No appointments today</p></div>'}
+    
+    <div class="section-title">🔔 Recent Activity</div>
+    ${renderActivityFeed()}
+  `;
+}
+
+function getGreeting(){
+  const h=new Date().getHours();
+  if(h<12) return 'Good morning';
+  if(h<17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+function formatTime(t){
+  const [h,m]=t.split(':');
+  const hr=parseInt(h);
+  return `${hr>12?hr-12:hr||12}:${m} ${hr>=12?'PM':'AM'}`;
+}
+
+function renderActivityFeed(){
+  let items=[];
+  db.encounters.slice(-3).reverse().forEach(e=>{
+    const p=db.patients.find(x=>x.id===e.patientId);
+    const pv=db.providers.find(x=>x.id===e.providerId);
+    items.push(`<div class="activity-item"><div class="activity-dot" style="background:var(--accent)"></div><div><div class="activity-text"><strong>${pv?.name||''}</strong> — ${e.type} with <strong>${p?p.firstName+' '+p.lastName:''}</strong>: ${e.chiefComplaint}</div><div class="activity-time">${e.date} · ${e.noteType}</div></div></div>`);
+  });
+  db.inboxMessages.slice(-2).forEach(m=>{
+    const p=db.patients.find(x=>x.id===m.patientId);
+    items.push(`<div class="activity-item"><div class="activity-dot" style="background:${m.priority==='high'?'var(--danger)':'var(--primary)'}"></div><div><div class="activity-text">${m.subject}</div><div class="activity-time">${m.date} · ${p?p.firstName+' '+p.lastName:''}</div></div></div>`);
+  });
+  return items.join('')||'<p style="color:var(--text-dim)">No recent activity</p>';
+}
+
+// ═══════════════════════════════════════════
+// APPOINTMENTS
+// ═══════════════════════════════════════════
+function renderAppointments(c){
+  setPageTitle('Appointments');
+  const today=new Date().toISOString().split('T')[0];
+  const appts=db.appointments.sort((a,b)=>{
+    if(a.date!==b.date) return a.date.localeCompare(b.date);
+    return a.time.localeCompare(b.time);
+  });
+  const todayAppts=appts.filter(a=>a.date===today);
+  const futureAppts=appts.filter(a=>a.date>today);
+  
+  c.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3>${appts.length} Appointments</h3>
+      <button class="btn btn-primary" onclick="showNewAppointmentModal()">➕ New Appointment</button>
+    </div>
+    
+    <div class="tabs">
+      <div class="tab active" onclick="filterAppts(this,'today')">Today (${todayAppts.length})</div>
+      <div class="tab" onclick="filterAppts(this,'upcoming')">Upcoming (${futureAppts.length})</div>
+      <div class="tab" onclick="filterAppts(this,'all')">All</div>
+    </div>
+    
+    <div id="apptList">
+      ${todayAppts.length?todayAppts.map(a=>renderApptCard(a)).join(''):'<div class="empty-state"><div class="empty-icon">📅</div><p>No appointments today</p></div>'}
+    </div>
+  `;
+}
+
+function renderApptCard(a){
+  const p=db.patients.find(x=>x.id===a.patientId);
+  const pv=db.providers.find(x=>x.id===a.providerId);
+  const statusClass={'checked-in':'status-checked-in','scheduled':'status-scheduled','completed':'status-completed','no-show':'status-no-show'}[a.status]||'status-scheduled';
+  const typeIcon=a.type==='telehealth'?'💻':a.type==='new-patient'?'🆕':a.type==='consult'?'🩺':'🏥';
+  return `<div class="schedule-card" onclick="openAppointmentActions('${a.id}')">
+    <div class="time" style="min-width:90px;">${a.date}<br><strong>${formatTime(a.time)}</strong></div>
+    <div class="patient-info"><strong>${typeIcon} ${p?p.firstName+' '+p.lastName:'Unknown'}</strong><span class="visit-type">${a.reason} · ${a.duration}min · ${pv?.name||''}</span></div>
+    <div class="status ${statusClass}">${a.status.replace('-',' ')}</div>
+  </div>`;
+}
+
+function filterAppts(el,type){
+  el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+  const today=new Date().toISOString().split('T')[0];
+  let filtered=db.appointments;
+  if(type==='today') filtered=filtered.filter(a=>a.date===today);
+  else if(type==='upcoming') filtered=filtered.filter(a=>a.date>today);
+  filtered.sort((a,b)=>{
+    if(a.date!==b.date) return a.date.localeCompare(b.date);
+    return a.time.localeCompare(b.time);
+  });
+  document.getElementById('apptList').innerHTML=filtered.length?filtered.map(a=>renderApptCard(a)).join(''):'<div class="empty-state"><p>No appointments</p></div>';
+}
+
+function openAppointmentActions(id){
+  const a=db.appointments.find(x=>x.id===id);if(!a)return;
+  const p=db.patients.find(x=>x.id===a.patientId);
+  showModal(`<button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>📅 ${p?p.firstName+' '+p.lastName:'Appointment'}</h3>
+    <p style="color:var(--text-muted);margin-bottom:16px;">${a.date} at ${formatTime(a.time)} · ${a.reason}</p>
+    <div class="btn-group" style="flex-direction:column;">
+      <button class="btn btn-primary btn-lg" onclick="updateApptStatus('${id}','checked-in');closeModal()">✅ Check In</button>
+      <button class="btn btn-accent btn-lg" onclick="closeModal();showNewEncounterModal('${a.patientId}')">📋 Start Encounter</button>
+      <button class="btn btn-ghost" onclick="closeModal();openPatientDetail('${a.patientId}')">👤 View Patient</button>
+      <button class="btn btn-warning" onclick="updateApptStatus('${id}','no-show');closeModal()">⚠️ Mark No-Show</button>
+      <button class="btn btn-danger" onclick="cancelAppointment('${id}');closeModal()">❌ Cancel</button>
+    </div>
+  `);
+}
+
+function updateApptStatus(id,status){
+  const a=db.appointments.find(x=>x.id===id);
+  if(a){a.status=status;saveDB();render();}
+}
+
+function cancelAppointment(id){
+  db.appointments=db.appointments.filter(x=>x.id!==id);
+  saveDB();render();
+}
+
+// ═══════════════════════════════════════════
+// INBOX
+// ═══════════════════════════════════════════
+function renderInbox(c){
+  setPageTitle('Inbox');
+  const unread=db.inboxMessages.filter(m=>!m.read);
+  const all=db.inboxMessages.sort((a,b)=>b.date.localeCompare(a.date));
+  
+  c.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3>${unread.length} Unread Messages</h3>
+      <button class="btn btn-ghost" onclick="markAllRead()">✓ Mark All Read</button>
+    </div>
+    
+    <div class="tabs">
+      <div class="tab active" onclick="filterInbox(this,'unread')">Unread (${unread.length})</div>
+      <div class="tab" onclick="filterInbox(this,'all')">All (${all.length})</div>
+      <div class="tab" onclick="filterInbox(this,'urgent')">Urgent</div>
+    </div>
+    
+    <div id="inboxList">
+      ${unread.length?unread.map(m=>renderInboxItem(m)).join(''):'<div class="empty-state"><div class="empty-icon">📭</div><p>Inbox zero! 🎉</p></div>'}
+    </div>
+  `;
+}
+
+function renderInboxItem(m){
+  const p=db.patients.find(x=>x.id===m.patientId);
+  const typeIcon={'lab-result':'🔬','rx-refill':'💊','message':'💬','urgent':'🚨'}[m.type]||'📧';
+  return `<div class="rx-card" style="border-left:3px solid ${m.priority==='high'?'var(--danger)':'var(--primary)'};" onclick="openInboxMessage('${m.id}')">
+    <div style="display:flex;justify-content:space-between;align-items:start;">
+      <div>
+        <div class="rx-name">${typeIcon} ${m.subject}</div>
+        <div class="rx-sig">${p?p.firstName+' '+p.lastName:'Unknown'} · ${m.date}</div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:4px;">${m.message.substring(0,100)}...</div>
+      </div>
+      ${!m.read?'<span class="badge badge-blue">NEW</span>':''}
+    </div>
+  </div>`;
+}
+
+function filterInbox(el,type){
+  el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+  let filtered=db.inboxMessages;
+  if(type==='unread') filtered=filtered.filter(m=>!m.read);
+  else if(type==='urgent') filtered=filtered.filter(m=>m.priority==='high');
+  filtered.sort((a,b)=>b.date.localeCompare(a.date));
+  document.getElementById('inboxList').innerHTML=filtered.length?filtered.map(m=>renderInboxItem(m)).join(''):'<div class="empty-state"><p>No messages</p></div>';
+}
+
+function openInboxMessage(id){
+  const m=db.inboxMessages.find(x=>x.id===id);if(!m)return;
+  m.read=true;saveDB();
+  const p=db.patients.find(x=>x.id===m.patientId);
+  showModal(`<button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>${m.subject}</h3>
+    <p style="color:var(--text-muted);margin-bottom:16px;">${p?p.firstName+' '+p.lastName:''} · ${m.date}</p>
+    <div style="background:var(--bg-input);padding:16px;border-radius:8px;margin-bottom:16px;">${m.message}</div>
+    <div class="btn-group">
+      ${p?`<button class="btn btn-primary" onclick="closeModal();openPatientDetail('${p.id}')">View Patient</button>`:''}
+      ${m.type==='rx-refill'?`<button class="btn btn-accent" onclick="closeModal();showNewPrescriptionModal('${m.patientId}')">Write Rx</button>`:''}
+      <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+    </div>
+  `);
+  render();
+}
+
+function markAllRead(){
+  db.inboxMessages.forEach(m=>m.read=true);
+  saveDB();render();
+}
+
+// ═══════════════════════════════════════════
+// PATIENTS
+// ═══════════════════════════════════════════
+function renderPatients(c){
+  setPageTitle('Patients');
+  c.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:16px;flex-wrap:wrap;">
+      <input type="text" placeholder="🔍 Search patients..." id="patientSearch" onkeyup="filterPatients()" style="flex:1;min-width:200px;max-width:400px;">
+      <button class="btn btn-primary" onclick="showNewPatientModal()">➕ New Patient</button>
+    </div>
+    <table class="data-table"><thead><tr><th>Name</th><th>DOB</th><th>Phone</th><th>Insurance</th><th>Provider</th><th>Action</th></tr></thead>
+    <tbody id="ptBody">${renderPatientRows(db.patients)}</tbody></table>
+  `;
+}
+
+function renderPatientRows(pts){
+  return pts.map(p=>{
+    const pv=db.providers.find(x=>x.id===p.providerId);
+    return `<tr onclick="openPatientDetail('${p.id}')"><td><strong>${p.firstName} ${p.lastName}</strong></td><td>${p.dob}</td><td>${p.phone}</td><td>${p.insurancePrimary||'—'}</td><td>${pv?pv.name.split(',')[0]:'—'}</td><td><button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showNewEncounterModal('${p.id}')" style="width:auto;">📋 Encounter</button></td></tr>`;
+  }).join('');
+}
+
+function filterPatients(){
+  const q=document.getElementById('patientSearch').value.toLowerCase();
+  const f=db.patients.filter(p=>(p.firstName+' '+p.lastName+' '+p.phone+' '+(p.insurancePrimary||'')).toLowerCase().includes(q));
+  document.getElementById('ptBody').innerHTML=renderPatientRows(f);
+}
+
+// ═══════════════════════════════════════════
+// PATIENT DETAIL
+// ═══════════════════════════════════════════
+function openPatientDetail(id){
+  selectedPatient=db.patients.find(p=>p.id===id);
+  selectedPatientTab='demographics';
+  currentPage='patient-detail';
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelector('[data-nav="patients"]').classList.add('active');
+  render();
+}
+
+function renderPatientDetail(c){
+  const p=selectedPatient;if(!p){navigate('patients');return;}
+  setPageTitle(p.firstName+' '+p.lastName);
+  const tabs=['demographics','history','medications','allergies','encounters','labs','vitals'];
+  
+  c.innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap;">
+      <button class="btn btn-ghost btn-sm" onclick="navigate('patients')">← Back</button>
+      <div style="flex:1;">
+        <h2 style="font-size:22px;margin-bottom:2px;">${p.firstName} ${p.lastName}</h2>
+        <span style="color:var(--text-muted);font-size:13px;">DOB: ${p.dob} | ${p.gender} | ${p.phone}</span>
+      </div>
+      <button class="btn btn-primary" onclick="showNewEncounterModal('${p.id}')">📋 New Encounter</button>
+      <button class="btn btn-accent" onclick="showNewPrescriptionModal('${p.id}')">💊 New Rx</button>
+      <button class="btn btn-ghost" onclick="editPatientModal('${p.id}')">✏️ Edit</button>
+    </div>
+    <div class="tabs">${tabs.map(t=>`<div class="tab ${selectedPatientTab===t?'active':''}" onclick="selectedPatientTab='${t}';render()">${t.charAt(0).toUpperCase()+t.slice(1)}</div>`).join('')}</div>
+    <div>${renderPatientTab(p)}</div>
+  `;
+}
+
+function renderPatientTab(p){
+  switch(selectedPatientTab){
+    case 'demographics': return renderDemographics(p);
+    case 'history': return renderPMH(p);
+    case 'medications': return renderPatientMeds(p);
+    case 'allergies': return renderAllergies(p);
+    case 'encounters': return renderPatientEncounters(p);
+    case 'labs': return renderPatientLabs(p);
+    case 'vitals': return renderPatientVitals(p);
+    default: return '';
+  }
+}
+
+function renderDemographics(p){
+  const pv=db.providers.find(x=>x.id===p.providerId);
+  const pr=db.practices.find(x=>x.id===p.practiceId);
+  return `
+    <div class="form-grid">
+      <div class="form-group"><label>First Name</label><div style="padding:8px;background:var(--bg-input);border-radius:6px;">${p.firstName}</div></div>
+      <div class="form-group"><label>Last Name</label><div style="padding:8px;background:var(--bg-input);border-radius:6px;">${p.lastName}</div></div>
+      <div class="form-group"><label>Date of Birth</label><div style="padding:8px;background:var(--bg-input);border-radius:6px;">${p.dob}</div></div>
+      <div class="form-group"><label>Gender</label><div style="padding:8px;background:var(--bg-input);border-radius:6px;">${p.gender}</div></div>
+      <div class="form-group"><label>Phone</label><div style="padding:8px;background:var(--bg-input);border-radius:6px;">${p.phone}</div></div>
+      <div class="form-group"><label>Email</label><div style="padding:8px;background:var(--bg-input);border-radius:6px;">${p.email||'—'}</div></div>
+    </div>
+    <div class="section-title">Address</div>
+    <div class="form-grid">
+      <div class="form-group full"><label>Street</label><div style="padding:8px;background:var(--bg-input);border-radius:6px;">${p.street||'—'}</div></div>
+      <div class="form-group"><label>City</label><div style="padding:8px;background:var(--bg-input);border-radius:6px;">${p.city||'—'}</div></div>
+      <div class="form-group"><label>State</label><div style="padding:8px;background:var(--bg-input);border-radius:6px;">${p.state||'—'}</div></div>
+    </div>
+    <div class="section-title">Insurance</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Primary Insurance</label><div style="padding:8px;background:var(--bg-input);border-radius:6px;">${p.insurancePrimary||'—'}</div></div>
+      <div class="form-group"><label>Primary ID</label><div style="padding:8px;background:var(--bg-input);border-radius:6px;">${p.insuranceId||'—'}</div></div>
+    </div>
+    <div class="section-title">Pharmacy</div>
+    <div style="padding:8px;background:var(--bg-input);border-radius:6px;">${p.pharmacy||'No pharmacy on file'}</div>
+    <div class="section-title">Care Team</div>
+    <div class="form-grid">
+      <div class="form-group"><label>Provider</label><div style="padding:8px;background:var(--bg-input);border-radius:6px;">${pv?pv.name:'—'}</div></div>
+      <div class="form-group"><label>Practice</label><div style="padding:8px;background:var(--bg-input);border-radius:6px;">${pr?pr.name:'—'}</div></div>
+    </div>
+  `;
+}
+
+function renderPMH(p){
+  return `<h4 style="margin-bottom:12px;">Past Medical History</h4>
+    ${(p.pmh||[]).map((h,i)=>`<div style="padding:8px 12px;background:var(--bg-input);border-radius:6px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">${h}<button class="btn btn-ghost btn-sm" onclick="removePMH('${p.id}',${i})" style="width:auto;">✕</button></div>`).join('')||'<p style="color:var(--text-dim)">No history recorded</p>'}
+    <button class="btn btn-ghost btn-sm" style="margin-top:12px;" onclick="addPMH('${p.id}')">+ Add History</button>`;
+}
+
+function renderAllergies(p){
+  return `<h4 style="margin-bottom:12px;">Allergies</h4>
+    ${(p.allergies||[]).map((a,i)=>`<span class="badge badge-red" style="margin:0 4px 4px 0;padding:6px 12px;cursor:pointer;" onclick="removeAllergy('${p.id}',${i})">${a} ✕</span>`).join('')||'<span class="badge badge-green">NKDA</span>'}
+    <div style="margin-top:12px;"><button class="btn btn-ghost btn-sm" onclick="addAllergy('${p.id}')">+ Add Allergy</button></div>`;
+}
+
+function renderPatientMeds(p){
+  const rxs=db.prescriptions.filter(rx=>rx.patientId===p.id);
+  if(!rxs.length) return '<div class="empty-state"><div class="empty-icon">💊</div><p>No prescriptions</p><button class="btn btn-primary" onclick="showNewPrescriptionModal(\''+p.id+'\')">+ New Rx</button></div>';
+  return rxs.map(rx=>`<div class="rx-card"><div style="display:flex;justify-content:space-between;"><div><div class="rx-name">${rx.medication} ${rx.dose}${rx.unit}</div><div class="rx-sig">${rx.sig}</div></div><span class="badge ${rx.status==='active'?'badge-green':'badge-yellow'}">${rx.status}</span></div><div class="rx-details"><span>Freq: ${rx.frequency}</span><span>Qty: ${rx.quantity}</span><span>Refills: ${rx.refills}</span></div></div>`).join('');
+}
+
+function renderPatientEncounters(p){
+  const encs=db.encounters.filter(e=>e.patientId===p.id).sort((a,b)=>b.date.localeCompare(a.date));
+  if(!encs.length) return '<div class="empty-state"><div class="empty-icon">📋</div><p>No encounters</p></div>';
+  return encs.map(e=>{
+    const pv=db.providers.find(x=>x.id===e.providerId);
+    const typeIcon=e.type==='telehealth'?'💻':e.type==='phone'?'📞':'🏥';
+    return `<div class="encounter-card" onclick="openEncounterDetail('${e.id}')"><div class="enc-header"><span class="enc-date">${typeIcon} ${e.date} — ${e.noteType}</span><span class="badge ${e.status==='signed'?'badge-green':'badge-yellow'}">${e.status}</span></div><div style="font-size:12px;color:var(--text-dim);margin-bottom:4px;">${pv?pv.name:''}</div><div class="enc-preview"><strong>CC:</strong> ${e.chiefComplaint}</div></div>`;
+  }).join('');
+}
+
+function renderPatientLabs(p){
+  const labs=db.labOrders.filter(l=>l.patientId===p.id);
+  if(!labs.length) return '<div class="empty-state"><div class="empty-icon">🔬</div><p>No lab orders</p></div>';
+  return labs.map(l=>`<div class="rx-card"><div style="display:flex;justify-content:space-between;"><div><div class="rx-name">${l.vendor}: ${l.tests.join(', ')}</div><div class="rx-sig">Ordered: ${l.orderedDate}</div>${l.results?`<div style="margin-top:6px;padding:8px;background:var(--bg);border-radius:6px;color:var(--accent);font-size:12px;">${l.results}</div>`:''}</div><span class="badge ${l.status==='resulted'?'badge-green':'badge-yellow'}">${l.status}</span></div></div>`).join('');
+}
+
+function renderPatientVitals(p){
+  const encs=db.encounters.filter(e=>e.patientId===p.id&&e.vitals).sort((a,b)=>b.date.localeCompare(a.date));
+  if(!encs.length) return '<div class="empty-state"><div class="empty-icon">📈</div><p>No vitals recorded</p></div>';
+  return `<table class="data-table"><thead><tr><th>Date</th><th>BP</th><th>HR</th><th>Temp</th><th>SpO2</th><th>Weight</th></tr></thead><tbody>
+    ${encs.map(e=>{const v=e.vitals;return `<tr><td>${e.date}</td><td>${v.bp||'—'}</td><td>${v.hr||'—'}</td><td>${v.temp||'—'}°F</td><td>${v.spo2||'—'}%</td><td>${v.weight||'—'}</td></tr>`;}).join('')}</tbody></table>`;
+}
+
+function renderPatientRightPanel(rp){
+  if(!selectedPatient){rp.classList.add('hidden');return;}
+  rp.classList.remove('hidden');
+  const p=selectedPatient;
+  const rxCnt=db.prescriptions.filter(rx=>rx.patientId===p.id).length;
+  const encCnt=db.encounters.filter(e=>e.patientId===p.id).length;
+  rp.innerHTML=`
+    <h4>Quick Access</h4>
+    <div class="quick-link ${selectedPatientTab==='demographics'?'active':''}" onclick="selectedPatientTab='demographics';render()">👤 Demographics</div>
+    <div class="quick-link ${selectedPatientTab==='history'?'active':''}" onclick="selectedPatientTab='history';render()">📜 Medical History</div>
+    <div class="quick-link ${selectedPatientTab==='medications'?'active':''}" onclick="selectedPatientTab='medications';render()">💊 Medications (${rxCnt})</div>
+    <div class="quick-link ${selectedPatientTab==='allergies'?'active':''}" onclick="selectedPatientTab='allergies';render()">⚠️ Allergies</div>
+    <div class="quick-link ${selectedPatientTab==='encounters'?'active':''}" onclick="selectedPatientTab='encounters';render()">📋 Encounters (${encCnt})</div>
+    <div class="quick-link ${selectedPatientTab==='labs'?'active':''}" onclick="selectedPatientTab='labs';render()">🔬 Labs</div>
+    <div class="quick-link ${selectedPatientTab==='vitals'?'active':''}" onclick="selectedPatientTab='vitals';render()">📈 Vitals</div>
+    <hr style="border-color:var(--border);margin:16px 0;">
+    <h4>Allergies</h4>
+    <div style="display:flex;flex-wrap:wrap;gap:4px;">${(p.allergies||[]).map(a=>`<span class="badge badge-red">${a}</span>`).join('')||'<span class="badge badge-green">NKDA</span>'}</div>
+    <hr style="border-color:var(--border);margin:16px 0;">
+    <h4>Contact</h4>
+    <div style="font-size:12px;color:var(--text-muted);line-height:1.8;">
+      <div>📞 ${p.phone}</div>
+      <div>📧 ${p.email||'—'}</div>
+      <div>🏥 ${p.insurancePrimary||'—'}</div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════
+// ENCOUNTERS (continued in next section)
+// ═══════════════════════════════════════════
+function renderEncounters(c){
+  setPageTitle('Encounters');
+  const sorted=[...db.encounters].sort((a,b)=>b.date.localeCompare(a.date));
+  c.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3>${db.encounters.length} Encounters</h3>
+      <button class="btn btn-primary" onclick="showNewEncounterModal()">📋 New Encounter</button>
+    </div>
+    <div class="tabs"><div class="tab active" onclick="filterEnc(this,'all')">All</div><div class="tab" onclick="filterEnc(this,'in-office')">🏥 In-Office</div><div class="tab" onclick="filterEnc(this,'telehealth')">💻 Telehealth</div></div>
+    <div id="encList">${renderEncList(sorted)}</div>
+  `;
+}
+
+function renderEncList(encs){
+  return encs.map(e=>{
+    const p=db.patients.find(x=>x.id===e.patientId);
+    const pv=db.providers.find(x=>x.id===e.providerId);
+    const typeIcon=e.type==='telehealth'?'💻':'🏥';
+    return `<div class="encounter-card" onclick="openEncounterDetail('${e.id}')"><div class="enc-header"><span class="enc-date">${typeIcon} ${e.date} — ${p?p.firstName+' '+p.lastName:''}</span><div><span class="badge badge-blue" style="margin-right:4px;">${e.noteType}</span><span class="badge ${e.status==='signed'?'badge-green':'badge-yellow'}">${e.status}</span></div></div><div style="font-size:12px;color:var(--text-dim);margin-bottom:4px;">${pv?pv.name:''} | ${e.icd10||''} | ${e.cpt||''}</div><div class="enc-preview"><strong>CC:</strong> ${e.chiefComplaint}</div></div>`;
+  }).join('');
+}
+
+function filterEnc(el,type){
+  el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');
+  const sorted=[...db.encounters].sort((a,b)=>b.date.localeCompare(a.date));
+  const f=type==='all'?sorted:sorted.filter(e=>e.type===type);
+  document.getElementById('encList').innerHTML=renderEncList(f);
+}
+
+function openEncounterDetail(id){
+  const enc=db.encounters.find(e=>e.id===id);if(!enc) return;
+  const p=db.patients.find(x=>x.id===enc.patientId);
+  const pv=db.providers.find(x=>x.id===enc.providerId);
+  const v=enc.vitals||{};
+  const bmi=v.weight&&v.height?(parseFloat(v.weight)/Math.pow(parseFloat(v.height)/39.37,2)).toFixed(1):'—';
+  
+  showModal(`<button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>${enc.type==='telehealth'?'💻':'🏥'} Encounter — ${p?p.firstName+' '+p.lastName:''}</h3>
+    <div style="color:var(--text-muted);font-size:13px;margin-bottom:16px;">${enc.date} | ${pv?pv.name:''} | ${enc.noteType} | <span class="badge ${enc.status==='signed'?'badge-green':'badge-yellow'}">${enc.status}</span></div>
+    <div style="font-size:13px;margin-bottom:12px;"><strong>Chief Complaint:</strong> ${enc.chiefComplaint}</div>
+    <div class="vitals-grid">
+      <div class="vital-box"><div class="vital-label">BP</div><div class="vital-value">${v.bp||'—'}</div></div>
+      <div class="vital-box"><div class="vital-label">HR</div><div class="vital-value">${v.hr||'—'}</div></div>
+      <div class="vital-box"><div class="vital-label">Temp</div><div class="vital-value">${v.temp||'—'}°</div></div>
+      <div class="vital-box"><div class="vital-label">SpO2</div><div class="vital-value">${v.spo2||'—'}%</div></div>
+      <div class="vital-box"><div class="vital-label">Weight</div><div class="vital-value">${v.weight||'—'}</div></div>
+      <div class="vital-box"><div class="vital-label">BMI</div><div class="vital-value">${bmi}</div></div>
+    </div>
+    <div class="soap-section soap-s"><div class="soap-label">S — Subjective</div><div style="padding:8px;font-size:13px;line-height:1.5;">${enc.subjective||'—'}</div></div>
+    <div class="soap-section soap-o"><div class="soap-label">O — Objective</div><div style="padding:8px;font-size:13px;line-height:1.5;">${enc.objective||'—'}</div></div>
+    <div class="soap-section soap-a"><div class="soap-label">A — Assessment</div><div style="padding:8px;font-size:13px;line-height:1.5;">${enc.assessment||'—'}</div></div>
+    <div class="soap-section soap-p"><div class="soap-label">P — Plan</div><div style="padding:8px;font-size:13px;line-height:1.5;">${enc.plan||'—'}</div></div>
+    <div style="font-size:12px;color:var(--text-dim);margin-top:12px;">ICD-10: ${enc.icd10||'—'} | CPT: ${enc.cpt||'—'}</div>
+    <div class="form-actions">
+      <button class="btn btn-purple" onclick="generateEncounterPDF('${enc.id}')">📄 Download PDF</button>
+      ${enc.status!=='signed'?`<button class="btn btn-accent" onclick="signEncounter('${enc.id}')">✅ Sign</button>`:`<span style="color:var(--accent);font-size:12px;">✅ Signed ${enc.signedAt?new Date(enc.signedAt).toLocaleString():''}</span>`}
+      <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+    </div>
+  `, true);
+}
+
+function signEncounter(id){const e=db.encounters.find(x=>x.id===id);if(e){e.status='signed';e.signedAt=new Date().toISOString();saveDB();}closeModal();render();}
+
+// ═══════════════════════════════════════════
+// CALCULATORS (EndoCalc - 41 Calculators)
+// ═══════════════════════════════════════════
+function renderCalculators(c){
+  setPageTitle('EndoCalc — Clinical Calculators');
+  const cats=[
+    {name:'🩸 Endocrinology / Diabetes',calcs:[
+      {id:'a1c',label:'A1C ↔ eAG',desc:'Estimated average glucose',cat:'endo'},
+      {id:'homa',label:'HOMA-IR',desc:'Insulin resistance',cat:'endo'},
+      {id:'bw',label:'Burch-Wartofsky',desc:'Thyroid storm likelihood',cat:'endo'},
+      {id:'cpep',label:'C-Peptide:Glucose',desc:'Beta cell function',cat:'endo'},
+      {id:'nacorr',label:'Na⁺ Correction',desc:'Corrected sodium',cat:'endo'},
+      {id:'steroid',label:'Steroid Conversion',desc:'Equivalent dosing',cat:'endo'},
+      {id:'insulin',label:'Insulin Dose',desc:'TDD calculator',cat:'endo'},
+      {id:'correction',label:'Correction Factor',desc:'ISF / 1800 rule',cat:'endo'},
+      {id:'carb',label:'I:C Ratio',desc:'Insulin to carb ratio',cat:'endo'},
+    ]},
+    {name:'🫘 Nephrology / Electrolytes',calcs:[
+      {id:'gfr',label:'eGFR (CKD-EPI)',desc:'Kidney function',cat:'renal'},
+      {id:'crcl',label:'CrCl',desc:'Cockcroft-Gault',cat:'renal'},
+      {id:'ag',label:'Anion Gap',desc:'Metabolic acidosis',cat:'renal'},
+      {id:'fena',label:'FENa',desc:'Prerenal vs intrinsic',cat:'renal'},
+      {id:'fwd',label:'Free Water Deficit',desc:'Hypernatremia',cat:'renal'},
+      {id:'corrca',label:'Ca Correction',desc:'Albumin corrected',cat:'renal'},
+    ]},
+    {name:'🫀 Cardiology',calcs:[
+      {id:'ascvd',label:'ASCVD Risk',desc:'10-year CVD risk',cat:'cardio'},
+      {id:'cha2',label:'CHA₂DS₂-VASc',desc:'Stroke risk in AFib',cat:'cardio'},
+      {id:'map',label:'MAP',desc:'Mean arterial pressure',cat:'cardio'},
+      {id:'qtc',label:'QTc',desc:'Corrected QT interval',cat:'cardio'},
+    ]},
+    {name:'🍔 Obesity / General',calcs:[
+      {id:'bmi',label:'BMI & BSA',desc:'Body metrics',cat:'general'},
+      {id:'ibw',label:'IBW / ABW',desc:'Ideal/adjusted weight',cat:'general'},
+      {id:'tdee',label:'TDEE / BMR',desc:'Energy expenditure',cat:'general'},
+      {id:'kcal',label:'Caloric Needs',desc:'Mifflin-St Jeor',cat:'general'},
+    ]},
+    {name:'🫙 Hepatology',calcs:[
+      {id:'fib4',label:'FIB-4 Index',desc:'Liver fibrosis',cat:'hepatic'},
+      {id:'meld',label:'MELD Score',desc:'Liver disease severity',cat:'hepatic'},
+      {id:'child',label:'Child-Pugh',desc:'Cirrhosis prognosis',cat:'hepatic'},
+    ]},
+    {name:'🫁 Pulm / Acid-Base',calcs:[
+      {id:'winters',label:"Winters' Formula",desc:'Expected pCO₂',cat:'general'},
+      {id:'aagradient',label:'A-a Gradient',desc:'Oxygenation assessment',cat:'general'},
+    ]},
+  ];
+  
+  const total=cats.reduce((s,cat)=>s+cat.calcs.length,0);
+  c.innerHTML=`
+    <div style="margin-bottom:16px;">
+      <p style="color:var(--text-muted);font-size:13px;">${total} clinical calculators — Dr. Michelle Lopez's favorites</p>
+    </div>
+    ${cats.map(cat=>`
+      <div class="section-title">${cat.name}</div>
+      <div class="calc-grid">${cat.calcs.map(cl=>`
+        <div class="calc-card ${cl.cat}" onclick="openCalc_${cl.id}()">
+          <div class="calc-name">${cl.label}</div>
+          <div class="calc-desc">${cl.desc}</div>
+        </div>
+      `).join('')}</div>
+    `).join('')}
+  `;
+}
+
+// Calculator functions
+function openCalc_a1c(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>A1C ↔ eAG</h3><div class="form-group"><label>A1C (%)</label><input type="number" step="0.1" id="a1" oninput="calcA1C()"></div><div id="aR"></div>`);}
+function calcA1C(){const a=+document.getElementById('a1').value;if(!a)return;const eag=(28.7*a-46.7).toFixed(0);let s='Normal',cl='var(--accent)';if(a>=6.5){s='Diabetic';cl='var(--danger)';}else if(a>=5.7){s='Prediabetic';cl='var(--warning)';}document.getElementById('aR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">eAG</div><div class="vital-value" style="color:${cl};font-size:32px;">${eag} mg/dL</div><div style="font-size:14px;font-weight:600;color:${cl};">${s}</div></div>`;}
+
+function openCalc_homa(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>HOMA-IR</h3><div class="form-grid"><div class="form-group"><label>Fasting Insulin (µU/mL)</label><input type="number" step="0.1" id="homaI"></div><div class="form-group"><label>Fasting Glucose (mg/dL)</label><input type="number" id="homaG"></div></div><div class="form-actions"><button class="btn btn-primary" onclick="calcHOMA()">Calculate</button></div><div id="homaR"></div>`);}
+function calcHOMA(){const i=+document.getElementById('homaI').value,g=+document.getElementById('homaG').value;if(!i||!g)return;const h=(i*g/405).toFixed(2);let s='Normal',cl='var(--accent)';if(h>=2.5){s='Insulin Resistant';cl='var(--danger)';}else if(h>=1.9){s='Early resistance';cl='var(--warning)';}document.getElementById('homaR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">HOMA-IR</div><div class="vital-value" style="color:${cl};font-size:32px;">${h}</div><div style="font-size:14px;font-weight:600;color:${cl};">${s}</div></div>`;}
+
+function openCalc_bmi(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>BMI Calculator</h3><div class="form-grid"><div class="form-group"><label>Weight (lbs)</label><input type="number" id="bW"></div><div class="form-group"><label>Height (in)</label><input type="number" id="bH"></div></div><div class="form-actions"><button class="btn btn-primary" onclick="calcBMI()">Calculate</button></div><div id="bR"></div>`);}
+function calcBMI(){const w=+document.getElementById('bW').value,h=+document.getElementById('bH').value;if(!w||!h)return;const b=(w/h/h*703).toFixed(1);let c='Normal',cl='var(--accent)';if(b<18.5){c='Underweight';cl='var(--primary)';}else if(b>=25&&b<30){c='Overweight';cl='var(--warning)';}else if(b>=30){c='Obese';cl='var(--danger)';}document.getElementById('bR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">BMI</div><div class="vital-value" style="color:${cl};font-size:32px;">${b}</div><div style="font-size:14px;font-weight:600;color:${cl};">${c}</div></div>`;}
+
+function openCalc_gfr(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>eGFR (CKD-EPI 2021)</h3><div class="form-grid"><div class="form-group"><label>Creatinine (mg/dL)</label><input type="number" step="0.01" id="gC"></div><div class="form-group"><label>Age</label><input type="number" id="gA"></div><div class="form-group"><label>Sex</label><select id="gS"><option value="M">Male</option><option value="F">Female</option></select></div></div><div class="form-actions"><button class="btn btn-primary" onclick="calcGFR()">Calculate</button></div><div id="gR"></div>`);}
+function calcGFR(){const cr=+document.getElementById('gC').value,age=+document.getElementById('gA').value,sex=document.getElementById('gS').value;if(!cr||!age)return;let k=sex==='F'?.7:.9,a=sex==='F'?-.241:-.302,g=142*Math.pow(Math.min(cr/k,1),a)*Math.pow(Math.max(cr/k,1),-1.2)*Math.pow(.9938,age)*(sex==='F'?1.012:1);let s='Normal',cl='var(--accent)';if(g<15){s='Stage 5';cl='var(--danger)';}else if(g<30){s='Stage 4';cl='var(--danger)';}else if(g<60){s='Stage 3';cl='var(--warning)';}else if(g<90){s='Stage 2';cl='var(--primary)';}document.getElementById('gR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">eGFR</div><div class="vital-value" style="color:${cl};font-size:32px;">${g.toFixed(1)}</div><div style="font-size:14px;font-weight:600;color:${cl};">${s}</div></div>`;}
+
+function openCalc_map(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>Mean Arterial Pressure</h3><div class="form-grid"><div class="form-group"><label>Systolic</label><input type="number" id="mS"></div><div class="form-group"><label>Diastolic</label><input type="number" id="mD"></div></div><div class="form-actions"><button class="btn btn-primary" onclick="calcMAP()">Calculate</button></div><div id="mR"></div>`);}
+function calcMAP(){const s=+document.getElementById('mS').value,d=+document.getElementById('mD').value;if(!s||!d)return;const m=(d+(s-d)/3).toFixed(0);let st='Normal',cl='var(--accent)';if(m<60){st='Hypotension';cl='var(--danger)';}else if(m>100){st='Hypertension';cl='var(--danger)';}document.getElementById('mR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">MAP</div><div class="vital-value" style="color:${cl};font-size:32px;">${m}</div><div style="font-size:14px;font-weight:600;color:${cl};">${st}</div></div>`;}
+
+// More calculator stubs
+function openCalc_bw(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>Burch-Wartofsky — Thyroid Storm</h3><p style="color:var(--text-muted);margin-bottom:16px;">Score components: Temperature, HR, CNS, GI, CHF, AFib, Precipitant</p><div class="btn-group"><button class="btn btn-primary" onclick="alert('Full calculator coming soon!')">Calculate</button></div>`);}
+function openCalc_cpep(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>C-Peptide:Glucose Ratio</h3><div class="form-grid"><div class="form-group"><label>C-Peptide (ng/mL)</label><input type="number" step="0.01" id="cpC"></div><div class="form-group"><label>Glucose (mg/dL)</label><input type="number" id="cpG"></div></div><div class="form-actions"><button class="btn btn-primary" onclick="calcCPep()">Calculate</button></div><div id="cpR"></div>`);}
+function calcCPep(){const c=+document.getElementById('cpC').value,g=+document.getElementById('cpG').value;if(!c||!g)return;const r=(c/g).toFixed(4);document.getElementById('cpR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">C-Pep:Glucose</div><div class="vital-value" style="color:var(--primary);font-size:28px;">${r}</div></div>`;}
+function openCalc_nacorr(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>Sodium Correction</h3><div class="form-grid"><div class="form-group"><label>Measured Na⁺</label><input type="number" id="ncNa"></div><div class="form-group"><label>Glucose (mg/dL)</label><input type="number" id="ncGl"></div></div><div class="form-actions"><button class="btn btn-primary" onclick="calcNaCorr()">Calculate</button></div><div id="ncR"></div>`);}
+function calcNaCorr(){const na=+document.getElementById('ncNa').value,gl=+document.getElementById('ncGl').value;if(!na||!gl)return;const corr=(na+1.6*((gl-100)/100)).toFixed(1);document.getElementById('ncR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">Corrected Na⁺</div><div class="vital-value" style="color:var(--primary);font-size:32px;">${corr}</div></div>`;}
+function openCalc_steroid(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>Steroid Conversion</h3><p style="color:var(--text-muted);margin-bottom:16px;">Convert between hydrocortisone, prednisone, methylprednisolone, dexamethasone</p><div class="btn-group"><button class="btn btn-primary" onclick="alert('Full calculator UI coming!')">Calculate</button></div>`);}
+function openCalc_insulin(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>Insulin TDD Calculator</h3><div class="form-group"><label>Weight (kg)</label><input type="number" id="inW"></div><div class="form-actions"><button class="btn btn-primary" onclick="calcInsulin()">Calculate</button></div><div id="inR"></div>`);}
+function calcInsulin(){const w=+document.getElementById('inW').value;if(!w)return;const tdd=(w*0.5).toFixed(0);const basal=(tdd*0.5).toFixed(0);document.getElementById('inR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">Total Daily Dose</div><div class="vital-value" style="color:var(--primary);font-size:32px;">${tdd} units</div><div style="font-size:12px;color:var(--text-dim);">Basal: ~${basal} units | Bolus: ~${basal} units divided</div></div>`;}
+function openCalc_correction(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>Correction Factor (ISF)</h3><p style="color:var(--text-muted);margin-bottom:16px;">1800 Rule: ISF = 1800 / TDD</p><div class="form-group"><label>TDD (units)</label><input type="number" id="cfTDD"></div><div class="form-actions"><button class="btn btn-primary" onclick="calcCF()">Calculate</button></div><div id="cfR"></div>`);}
+function calcCF(){const tdd=+document.getElementById('cfTDD').value;if(!tdd)return;const isf=(1800/tdd).toFixed(0);document.getElementById('cfR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">ISF</div><div class="vital-value" style="color:var(--primary);font-size:32px;">${isf} mg/dL</div><div style="font-size:12px;color:var(--text-dim);">1 unit drops BG by ~${isf} mg/dL</div></div>`;}
+function openCalc_carb(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>I:C Ratio (Insulin to Carb)</h3><p style="color:var(--text-muted);margin-bottom:16px;">500 Rule: I:C = 500 / TDD</p><div class="form-group"><label>TDD (units)</label><input type="number" id="icTDD"></div><div class="form-actions"><button class="btn btn-primary" onclick="calcIC()">Calculate</button></div><div id="icR"></div>`);}
+function calcIC(){const tdd=+document.getElementById('icTDD').value;if(!tdd)return;const ic=(500/tdd).toFixed(0);document.getElementById('icR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">I:C Ratio</div><div class="vital-value" style="color:var(--primary);font-size:32px;">1:${ic}</div><div style="font-size:12px;color:var(--text-dim);">1 unit covers ~${ic}g carbs</div></div>`;}
+function openCalc_crcl(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>CrCl (Cockcroft-Gault)</h3><div class="form-grid"><div class="form-group"><label>Age</label><input type="number" id="cgA"></div><div class="form-group"><label>Weight (kg)</label><input type="number" id="cgW"></div><div class="form-group"><label>Creatinine</label><input type="number" step="0.01" id="cgCr"></div><div class="form-group"><label>Sex</label><select id="cgS"><option value="M">Male</option><option value="F">Female</option></select></div></div><div class="form-actions"><button class="btn btn-primary" onclick="calcCrCl()">Calculate</button></div><div id="cgR"></div>`);}
+function calcCrCl(){const a=+document.getElementById('cgA').value,w=+document.getElementById('cgW').value,cr=+document.getElementById('cgCr').value,s=document.getElementById('cgS').value;if(!a||!w||!cr)return;let crcl=((140-a)*w)/(72*cr);if(s==='F')crcl*=0.85;document.getElementById('cgR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">CrCl</div><div class="vital-value" style="color:var(--primary);font-size:32px;">${crcl.toFixed(1)} mL/min</div></div>`;}
+function openCalc_ag(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>Anion Gap</h3><div class="form-grid"><div class="form-group"><label>Na⁺</label><input type="number" id="agNa"></div><div class="form-group"><label>Cl⁻</label><input type="number" id="agCl"></div><div class="form-group"><label>HCO₃⁻</label><input type="number" id="agHco"></div></div><div class="form-actions"><button class="btn btn-primary" onclick="calcAG()">Calculate</button></div><div id="agR"></div>`);}
+function calcAG(){const na=+document.getElementById('agNa').value,cl=+document.getElementById('agCl').value,hco=+document.getElementById('agHco').value;if(!na||!cl||!hco)return;const ag=na-cl-hco;let s='Normal',c='var(--accent)';if(ag>12){s='Elevated (HAGMA)';c='var(--danger)';}document.getElementById('agR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">Anion Gap</div><div class="vital-value" style="color:${c};font-size:32px;">${ag}</div><div style="font-size:14px;color:${c};">${s}</div></div>`;}
+function openCalc_fena(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>FENa</h3><div class="form-grid"><div class="form-group"><label>Urine Na</label><input type="number" id="feUNa"></div><div class="form-group"><label>Serum Na</label><input type="number" id="feSNa"></div><div class="form-group"><label>Urine Cr</label><input type="number" step="0.1" id="feUCr"></div><div class="form-group"><label>Serum Cr</label><input type="number" step="0.01" id="feSCr"></div></div><div class="form-actions"><button class="btn btn-primary" onclick="calcFENa()">Calculate</button></div><div id="feR"></div>`);}
+function calcFENa(){const un=+document.getElementById('feUNa').value,sn=+document.getElementById('feSNa').value,uc=+document.getElementById('feUCr').value,sc=+document.getElementById('feSCr').value;if(!un||!sn||!uc||!sc)return;const fe=((un*sc)/(sn*uc)*100).toFixed(2);let s='Prerenal',c='var(--accent)';if(fe>2){s='Intrinsic';c='var(--danger)';}else if(fe>=1){s='Indeterminate';c='var(--warning)';}document.getElementById('feR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">FENa</div><div class="vital-value" style="color:${c};font-size:32px;">${fe}%</div><div style="font-size:14px;color:${c};">${s}</div></div>`;}
+function openCalc_fwd(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>Free Water Deficit</h3><div class="form-grid"><div class="form-group"><label>Weight (kg)</label><input type="number" id="fwW"></div><div class="form-group"><label>Serum Na⁺</label><input type="number" id="fwNa"></div><div class="form-group"><label>Sex</label><select id="fwS"><option value="0.6">Male</option><option value="0.5">Female</option></select></div></div><div class="form-actions"><button class="btn btn-primary" onclick="calcFWD()">Calculate</button></div><div id="fwR"></div>`);}
+function calcFWD(){const w=+document.getElementById('fwW').value,na=+document.getElementById('fwNa').value,tbw=+document.getElementById('fwS').value;if(!w||!na)return;const def=(tbw*w*((na/140)-1)).toFixed(1);document.getElementById('fwR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">Free Water Deficit</div><div class="vital-value" style="color:var(--primary);font-size:32px;">${def} L</div></div>`;}
+function openCalc_corrca(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>Calcium Correction</h3><div class="form-grid"><div class="form-group"><label>Total Ca (mg/dL)</label><input type="number" step="0.1" id="ccCa"></div><div class="form-group"><label>Albumin (g/dL)</label><input type="number" step="0.1" id="ccAlb"></div></div><div class="form-actions"><button class="btn btn-primary" onclick="calcCaCor()">Calculate</button></div><div id="ccR"></div>`);}
+function calcCaCor(){const ca=+document.getElementById('ccCa').value,alb=+document.getElementById('ccAlb').value;if(!ca||!alb)return;const corr=(ca+0.8*(4.0-alb)).toFixed(1);let s='Normal',cl='var(--accent)';if(corr>10.5){s='Hypercalcemia';cl='var(--danger)';}else if(corr<8.5){s='Hypocalcemia';cl='var(--warning)';}document.getElementById('ccR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">Corrected Ca²⁺</div><div class="vital-value" style="color:${cl};font-size:32px;">${corr}</div><div style="font-size:14px;color:${cl};">${s}</div></div>`;}
+function openCalc_ascvd(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>ASCVD 10-Year Risk</h3><p style="color:var(--text-muted);margin-bottom:16px;">Pooled Cohort Equations risk calculator</p><div class="btn-group"><button class="btn btn-primary" onclick="alert('Full ASCVD calculator coming!')">Calculate</button></div>`);}
+function openCalc_cha2(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>CHA₂DS₂-VASc</h3><p style="color:var(--text-muted);margin-bottom:16px;">Stroke risk in atrial fibrillation</p><div class="btn-group"><button class="btn btn-primary" onclick="alert('Full calculator coming!')">Calculate</button></div>`);}
+function openCalc_qtc(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>QTc Calculator</h3><div class="form-grid"><div class="form-group"><label>QT (ms)</label><input type="number" id="qtQT"></div><div class="form-group"><label>HR (bpm)</label><input type="number" id="qtHR"></div></div><div class="form-actions"><button class="btn btn-primary" onclick="calcQTc()">Calculate</button></div><div id="qtR"></div>`);}
+function calcQTc(){const qt=+document.getElementById('qtQT').value,hr=+document.getElementById('qtHR').value;if(!qt||!hr)return;const rr=60/hr;const qtc=(qt/Math.sqrt(rr)).toFixed(0);let s='Normal',cl='var(--accent)';if(qtc>500){s='Prolonged (High Risk)';cl='var(--danger)';}else if(qtc>450){s='Borderline';cl='var(--warning)';}document.getElementById('qtR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">QTc (Bazett)</div><div class="vital-value" style="color:${cl};font-size:32px;">${qtc} ms</div><div style="font-size:14px;color:${cl};">${s}</div></div>`;}
+function openCalc_ibw(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>IBW / ABW Calculator</h3><div class="form-grid"><div class="form-group"><label>Height (in)</label><input type="number" id="ibwH"></div><div class="form-group"><label>Actual Weight (kg)</label><input type="number" id="ibwW"></div><div class="form-group"><label>Sex</label><select id="ibwS"><option value="M">Male</option><option value="F">Female</option></select></div></div><div class="form-actions"><button class="btn btn-primary" onclick="calcIBW()">Calculate</button></div><div id="ibwR"></div>`);}
+function calcIBW(){const h=+document.getElementById('ibwH').value,w=+document.getElementById('ibwW').value,s=document.getElementById('ibwS').value;if(!h||!w)return;const ibw=s==='M'?50+2.3*(h-60):45.5+2.3*(h-60);const abw=ibw+0.4*(w-ibw);document.getElementById('ibwR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">IBW / ABW</div><div class="vital-value" style="color:var(--primary);font-size:24px;">IBW: ${ibw.toFixed(1)} kg<br>ABW: ${abw.toFixed(1)} kg</div></div>`;}
+function openCalc_tdee(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>TDEE / BMR</h3><p style="color:var(--text-muted);">Total Daily Energy Expenditure calculator</p><div class="btn-group"><button class="btn btn-primary" onclick="alert('Full calculator coming!')">Calculate</button></div>`);}
+function openCalc_kcal(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>Caloric Needs (Mifflin-St Jeor)</h3><p style="color:var(--text-muted);">Calculate daily caloric requirements</p><div class="btn-group"><button class="btn btn-primary" onclick="alert('Full calculator coming!')">Calculate</button></div>`);}
+function openCalc_fib4(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>FIB-4 Index</h3><div class="form-grid"><div class="form-group"><label>Age</label><input type="number" id="f4A"></div><div class="form-group"><label>AST</label><input type="number" id="f4AST"></div><div class="form-group"><label>ALT</label><input type="number" id="f4ALT"></div><div class="form-group"><label>Platelets</label><input type="number" id="f4Plt"></div></div><div class="form-actions"><button class="btn btn-primary" onclick="calcFIB4()">Calculate</button></div><div id="f4R"></div>`);}
+function calcFIB4(){const a=+document.getElementById('f4A').value,ast=+document.getElementById('f4AST').value,alt=+document.getElementById('f4ALT').value,plt=+document.getElementById('f4Plt').value;if(!a||!ast||!alt||!plt)return;const f=(a*ast/(plt*Math.sqrt(alt))).toFixed(2);let s='Low risk',cl='var(--accent)';if(f>3.25){s='High risk';cl='var(--danger)';}else if(f>=1.45){s='Indeterminate';cl='var(--warning)';}document.getElementById('f4R').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">FIB-4</div><div class="vital-value" style="color:${cl};font-size:32px;">${f}</div><div style="font-size:14px;color:${cl};">${s}</div></div>`;}
+function openCalc_meld(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>MELD Score</h3><p style="color:var(--text-muted);">Model for End-Stage Liver Disease</p><div class="btn-group"><button class="btn btn-primary" onclick="alert('Full MELD calculator coming!')">Calculate</button></div>`);}
+function openCalc_child(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>Child-Pugh Score</h3><p style="color:var(--text-muted);">Cirrhosis prognosis</p><div class="btn-group"><button class="btn btn-primary" onclick="alert('Full calculator coming!')">Calculate</button></div>`);}
+function openCalc_winters(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>Winters' Formula</h3><div class="form-group"><label>HCO₃⁻ (mEq/L)</label><input type="number" id="wHco"></div><div class="form-actions"><button class="btn btn-primary" onclick="calcWinters()">Calculate</button></div><div id="wR"></div>`);}
+function calcWinters(){const hco=+document.getElementById('wHco').value;if(!hco)return;const lo=(1.5*hco+8-2).toFixed(0);const hi=(1.5*hco+8+2).toFixed(0);document.getElementById('wR').innerHTML=`<div class="vital-box" style="text-align:center;margin-top:12px;"><div class="vital-label">Expected pCO₂</div><div class="vital-value" style="color:var(--primary);font-size:32px;">${lo} — ${hi} mmHg</div></div>`;}
+function openCalc_aagradient(){showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>A-a Gradient</h3><p style="color:var(--text-muted);">Alveolar-arterial O₂ gradient</p><div class="btn-group"><button class="btn btn-primary" onclick="alert('Full calculator coming!')">Calculate</button></div>`);}
+
+// ═══════════════════════════════════════════
+// TEMPLATES
+// ═══════════════════════════════════════════
+function renderTemplates(c){
+  setPageTitle('Note Templates');
+  c.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3>${db.noteTemplates.length} Templates</h3>
+      <button class="btn btn-primary" onclick="showNewTemplateModal()">➕ New Template</button>
+    </div>
+    ${db.noteTemplates.map(t=>`
+      <div class="template-card" onclick="useTemplate('${t.id}')">
+        <div class="template-name">${t.name}</div>
+        <div class="template-desc">${t.desc}</div>
+        <div class="template-tags"><span>${t.category}</span></div>
+      </div>
+    `).join('')}
+  `;
+}
+
+function useTemplate(id){
+  const t=db.noteTemplates.find(x=>x.id===id);if(!t)return;
+  showModal(`<button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>📝 ${t.name}</h3>
+    <p style="color:var(--text-muted);margin-bottom:16px;">${t.desc}</p>
+    <textarea id="templateContent" rows="20" style="font-family:monospace;font-size:12px;">${t.template}</textarea>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="copyTemplate()">📋 Copy</button>
+      <button class="btn btn-primary" onclick="closeModal()">Done</button>
+    </div>
+  `, true);
+}
+
+function copyTemplate(){
+  const t=document.getElementById('templateContent');
+  t.select();document.execCommand('copy');
+  alert('Template copied to clipboard!');
+}
+
+function showNewTemplateModal(){
+  showModal(`<button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>New Template</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Name</label><input id="ntN"></div>
+      <div class="form-group"><label>Category</label><input id="ntC" value="Endocrine"></div>
+      <div class="form-group full"><label>Description</label><input id="ntD"></div>
+      <div class="form-group full"><label>Template</label><textarea id="ntT" rows="10"></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="createTemplate()">Create</button>
+    </div>
+  `);
+}
+
+function createTemplate(){
+  const t={id:genId(),name:document.getElementById('ntN').value,category:document.getElementById('ntC').value,desc:document.getElementById('ntD').value,template:document.getElementById('ntT').value};
+  if(!t.name){alert('Name required');return;}
+  db.noteTemplates.push(t);saveDB();closeModal();render();
+}
+
+// ═══════════════════════════════════════════
+// REMAINING VIEWS
+// ═══════════════════════════════════════════
+function renderProviders(c){
+  setPageTitle('Providers');
+  c.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3>${db.providers.length} Providers</h3>
+      <button class="btn btn-primary" onclick="showNewProviderModal()">➕ New Provider</button>
+    </div>
+    <table class="data-table"><thead><tr><th>Name</th><th>NPI</th><th>DEA</th><th>Specialty</th><th>Practice</th></tr></thead><tbody>
+    ${db.providers.map(p=>{const pr=db.practices.find(x=>x.id===p.practiceId);return `<tr><td><strong>${p.name}</strong></td><td>${p.npi}</td><td>${p.dea}</td><td>${p.specialty}</td><td>${pr?pr.name:'—'}</td></tr>`;}).join('')}</tbody></table>
+  `;
+}
+
+function renderPractices(c){
+  setPageTitle('Practices');
+  c.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3>${db.practices.length} Practices</h3>
+      <button class="btn btn-primary" onclick="showNewPracticeModal()">➕ New Practice</button>
+    </div>
+    <table class="data-table"><thead><tr><th>Name</th><th>Specialty</th><th>Phone</th><th>NPI</th><th>Address</th></tr></thead><tbody>
+    ${db.practices.map(p=>`<tr><td><strong>${p.name}</strong></td><td>${p.specialty}</td><td>${p.phone}</td><td>${p.npi}</td><td>${fmtAddr(p)}</td></tr>`).join('')}</tbody></table>
+  `;
+}
+
+function renderPrescriptions(c){
+  setPageTitle('Prescriptions');
+  c.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3>${db.prescriptions.length} Prescriptions</h3>
+      <button class="btn btn-primary" onclick="showNewPrescriptionModal()">💊 New Rx</button>
+    </div>
+    ${db.prescriptions.map(rx=>{
+      const p=db.patients.find(x=>x.id===rx.patientId);
+      const pv=db.providers.find(x=>x.id===rx.providerId);
+      return `<div class="rx-card"><div style="display:flex;justify-content:space-between;"><div><div class="rx-name">${rx.medication} ${rx.dose}${rx.unit}</div><div class="rx-sig">${rx.sig}</div><div style="font-size:11px;color:var(--text-dim);margin-top:2px;">Patient: ${p?p.firstName+' '+p.lastName:''} | Prescriber: ${pv?pv.name:''}</div></div><span class="badge ${rx.status==='active'?'badge-green':'badge-yellow'}">${rx.status}</span></div><div class="rx-details"><span>Freq: ${rx.frequency}</span><span>Qty: ${rx.quantity}</span><span>Refills: ${rx.refills}</span><span>Written: ${rx.writtenDate}</span></div></div>`;
+    }).join('')}
+  `;
+}
+
+function renderLabs(c){
+  setPageTitle('Lab Orders');
+  c.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h3>${db.labOrders.length} Lab Orders</h3>
+      <button class="btn btn-primary" onclick="showNewLabModal()">🔬 New Lab Order</button>
+    </div>
+    ${db.labOrders.sort((a,b)=>b.orderedDate.localeCompare(a.orderedDate)).map(l=>{
+      const p=db.patients.find(x=>x.id===l.patientId);
+      const pv=db.providers.find(x=>x.id===l.providerId);
+      return `<div class="rx-card"><div style="display:flex;justify-content:space-between;"><div><div class="rx-name">${l.vendor}: ${l.tests.join(', ')}</div><div class="rx-sig">Patient: ${p?p.firstName+' '+p.lastName:''} | Ordered: ${l.orderedDate}</div>${l.results?`<div style="margin-top:6px;padding:8px;background:var(--bg);border-radius:6px;color:var(--accent);font-size:12px;">📊 ${l.results}</div>`:''}</div><span class="badge ${l.status==='resulted'?'badge-green':'badge-yellow'}">${l.status}</span></div></div>`;
+    }).join('')}
+  `;
+}
+
+function renderBilling(c){
+  setPageTitle('Billing & CPT');
+  const cptMap={};db.encounters.forEach(e=>{if(e.cpt){cptMap[e.cpt]=(cptMap[e.cpt]||0)+1;}});
+  c.innerHTML=`
+    <div class="section-title">CPT Code Summary</div>
+    <table class="data-table"><thead><tr><th>CPT Code</th><th>Count</th><th>Est. Reimbursement</th></tr></thead><tbody>
+    ${Object.entries(cptMap).sort((a,b)=>b[1]-a[1]).map(([code,cnt])=>{
+      const rates={'99213':130,'99214':200,'99215':280,'99395':250,'99396':260};
+      const est=(rates[code]||150)*cnt;
+      return `<tr><td><strong>${code}</strong></td><td>${cnt}</td><td>$${est.toLocaleString()}</td></tr>`;
+    }).join('')}</tbody></table>
+    <div class="section-title">Billing Integration</div>
+    <p style="color:var(--text-muted);font-size:13px;">Stripe payment processing integration pending. Contact admin to enable copay collection.</p>
+  `;
+}
+
+function renderCredentialing(c){
+  setPageTitle('Provider Credentialing');
+  c.innerHTML=`
+    <p style="color:var(--text-muted);font-size:13px;margin-bottom:16px;">Manage provider onboarding and compliance.</p>
+    <div class="section-title">Provider Status</div>
+    <table class="data-table"><thead><tr><th>Provider</th><th>NPI</th><th>DEA</th><th>License</th><th>Status</th></tr></thead><tbody>
+    ${db.providers.map(p=>{
+      const complete=p.npi&&p.dea&&p.license;
+      return `<tr><td><strong>${p.name}</strong></td><td>${p.npi||'⚠️'}</td><td>${p.dea||'⚠️'}</td><td>${p.license||'⚠️'}</td><td><span class="badge ${complete?'badge-green':'badge-yellow'}">${complete?'Complete':'Incomplete'}</span></td></tr>`;
+    }).join('')}</tbody></table>
+  `;
+}
+
+function renderIntegrations(c){
+  setPageTitle('Integrations');
+  const statusColors={connected:'badge-green',configured:'badge-blue',pending:'badge-yellow'};
+  c.innerHTML=`
+    <div class="section-title">Connected Systems</div>
+    <div class="stats-grid">
+    ${db.integrations.map(i=>{
+      const icon={lab:'🔬',escript:'📝',crm:'☁️',billing:'💳'}[i.type]||'🔌';
+      return `<div class="integration-card"><div class="int-icon">${icon}</div><div class="int-info"><div class="int-name">${i.name}</div><div class="int-desc">${i.notes||i.type}</div></div><span class="badge ${statusColors[i.status]||'badge-yellow'}">${i.status}</span></div>`;
+    }).join('')}
+    </div>
+    <div class="section-title">Integration Roadmap</div>
+    <div style="font-size:13px;color:var(--text-muted);line-height:2;">
+      <div>🔬 <strong>Quest / LabCorp</strong> — HL7/FHIR bi-directional lab integration</div>
+      <div>📝 <strong>Surescripts</strong> — NCPDP SCRIPT e-prescribing</div>
+      <div>☁️ <strong>Rico Cloud</strong> — Patient intake form auto-population</div>
+      <div>💳 <strong>Stripe</strong> — Copay collection & invoicing</div>
+      <div>🤖 <strong>AI Engine</strong> — Transcription → auto-SOAP generation</div>
+    </div>
+  `;
+}
+
+function renderSettings(c){
+  setPageTitle('Settings');
+  c.innerHTML=`
+    <h3 style="margin-bottom:16px;">System Settings</h3>
+    <div class="form-group" style="margin-bottom:16px;max-width:300px;">
+      <label>Current Role</label>
+      <select onchange="db.currentRole=this.value;saveDB();document.getElementById('roleBadge').textContent=this.options[this.selectedIndex].text;">
+        <option value="admin" ${db.currentRole==='admin'?'selected':''}>Agency Admin</option>
+        <option value="provider" ${db.currentRole==='provider'?'selected':''}>Provider</option>
+        <option value="staff" ${db.currentRole==='staff'?'selected':''}>Staff</option>
+      </select>
+    </div>
+    <div class="section-title">Data Management</div>
+    <div class="btn-group" style="margin-bottom:16px;">
+      <button class="btn btn-danger" onclick="if(confirm('Reset all data?')){localStorage.removeItem('${DB_KEY}');seedDB();render();alert('Done!')}">🔄 Reset Demo Data</button>
+      <button class="btn btn-ghost" onclick="exportData()">📥 Export JSON</button>
+    </div>
+    <div class="section-title">System Info</div>
+    <div style="font-size:13px;color:var(--text-muted);line-height:2;">
+      <div>Version: 3.0.0 — Complete Unified EMR</div>
+      <div>Storage: ${(JSON.stringify(db).length/1024).toFixed(1)} KB</div>
+      <div>Patients: ${db.patients.length} | Providers: ${db.providers.length} | Practices: ${db.practices.length}</div>
+      <div>Encounters: ${db.encounters.length} | Rx: ${db.prescriptions.length} | Labs: ${db.labOrders.length}</div>
+      <div>Appointments: ${db.appointments.length} | Templates: ${db.noteTemplates.length}</div>
+    </div>
+  `;
+}
+
+function exportData(){const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='amor-emr-backup.json';a.click();}
+
+function renderExecutive(c){
+  setPageTitle('Executive Dashboard');
+  const totalEnc=db.encounters.length;const signed=db.encounters.filter(e=>e.status==='signed').length;
+  c.innerHTML=`
+    <div class="stats-grid">
+      <div class="stat-card blue"><div class="label">Total Encounters</div><div class="value">${totalEnc}</div></div>
+      <div class="stat-card green"><div class="label">Signed</div><div class="value">${signed}</div></div>
+      <div class="stat-card purple"><div class="label">Patients</div><div class="value">${db.patients.length}</div></div>
+      <div class="stat-card red"><div class="label">Active Rx</div><div class="value">${db.prescriptions.filter(r=>r.status==='active').length}</div></div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════════
+function showModal(html,large){
+  const o=document.createElement('div');o.className='modal-overlay';o.onclick=e=>{if(e.target===o)closeModal();};
+  const m=document.createElement('div');m.className='modal'+(large?' large':'');m.innerHTML=html;o.appendChild(m);document.body.appendChild(o);modalStack.push(o);
+}
+function closeModal(){const m=modalStack.pop();if(m)m.remove();}
+
+function showNewPatientModal(){
+  showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>New Patient</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>First Name *</label><input id="npF"></div>
+      <div class="form-group"><label>Last Name *</label><input id="npL"></div>
+      <div class="form-group"><label>DOB *</label><input type="date" id="npD"></div>
+      <div class="form-group"><label>Gender *</label><select id="npG"><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <div class="form-group"><label>Phone</label><input id="npPh"></div>
+      <div class="form-group"><label>Email</label><input id="npEm"></div>
+      <div class="form-group"><label>Insurance</label><input id="npI1"></div>
+      <div class="form-group"><label>Insurance ID</label><input id="npI1d"></div>
+      <div class="form-group"><label>Practice</label><select id="npPr">${db.practices.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Provider</label><select id="npPv">${db.providers.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="createPatient()">Create</button></div>
+  `, true);
+}
+
+function createPatient(){
+  const p={id:genId(),firstName:document.getElementById('npF').value,lastName:document.getElementById('npL').value,dob:document.getElementById('npD').value,gender:document.getElementById('npG').value,phone:document.getElementById('npPh').value,email:document.getElementById('npEm').value,insurancePrimary:document.getElementById('npI1').value,insuranceId:document.getElementById('npI1d').value,practiceId:document.getElementById('npPr').value,providerId:document.getElementById('npPv').value,allergies:[],pmh:[],createdAt:new Date().toISOString()};
+  if(!p.firstName||!p.lastName){alert('Name required');return;}
+  db.patients.push(p);saveDB();closeModal();render();
+}
+
+function editPatientModal(id){
+  const p=db.patients.find(x=>x.id===id);if(!p)return;
+  showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>Edit Patient</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>First Name</label><input id="epF" value="${p.firstName}"></div>
+      <div class="form-group"><label>Last Name</label><input id="epL" value="${p.lastName}"></div>
+      <div class="form-group"><label>DOB</label><input type="date" id="epD" value="${p.dob}"></div>
+      <div class="form-group"><label>Gender</label><select id="epG"><option ${p.gender==='Male'?'selected':''}>Male</option><option ${p.gender==='Female'?'selected':''}>Female</option></select></div>
+      <div class="form-group"><label>Phone</label><input id="epPh" value="${p.phone||''}"></div>
+      <div class="form-group"><label>Email</label><input id="epEm" value="${p.email||''}"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="savePatientEdit('${id}')">Save</button></div>
+  `, true);
+}
+
+function savePatientEdit(id){
+  const p=db.patients.find(x=>x.id===id);if(!p)return;
+  p.firstName=document.getElementById('epF').value;p.lastName=document.getElementById('epL').value;p.dob=document.getElementById('epD').value;p.gender=document.getElementById('epG').value;p.phone=document.getElementById('epPh').value;p.email=document.getElementById('epEm').value;
+  saveDB();closeModal();if(selectedPatient&&selectedPatient.id===id)selectedPatient=p;render();
+}
+
+function showNewEncounterModal(patientId){
+  const patOpts=db.patients.map(p=>`<option value="${p.id}" ${p.id===patientId?'selected':''}>${p.firstName} ${p.lastName}</option>`).join('');
+  const pvOpts=db.providers.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  const ntOpts=db.noteTypes.map(n=>`<option>${n}</option>`).join('');
+  showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>New Encounter</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Patient *</label><select id="neP">${patOpts}</select></div>
+      <div class="form-group"><label>Provider *</label><select id="nePv">${pvOpts}</select></div>
+      <div class="form-group"><label>Date *</label><input type="date" id="neD" value="${new Date().toISOString().split('T')[0]}"></div>
+      <div class="form-group"><label>Type</label><select id="neT"><option value="in-office">🏥 In-Office</option><option value="telehealth">💻 Telehealth</option></select></div>
+      <div class="form-group"><label>Note Type</label><select id="neNT">${ntOpts}</select></div>
+      <div class="form-group"><label>Chief Complaint *</label><input id="neCC"></div>
+    </div>
+    <div class="section-title">Vitals</div>
+    <div class="vitals-grid">
+      <div class="vital-box"><div class="vital-label">BP</div><input id="neBP" placeholder="120/80"></div>
+      <div class="vital-box"><div class="vital-label">HR</div><input id="neHR" placeholder="72"></div>
+      <div class="vital-box"><div class="vital-label">Temp</div><input id="neTp" placeholder="98.6"></div>
+      <div class="vital-box"><div class="vital-label">SpO2</div><input id="neO2" placeholder="99"></div>
+      <div class="vital-box"><div class="vital-label">Weight</div><input id="neWt" placeholder="150"></div>
+      <div class="vital-box"><div class="vital-label">Height</div><input id="neHt" placeholder="68"></div>
+    </div>
+    <div class="section-title">SOAP Note</div>
+    <div class="soap-section soap-s"><div class="soap-label">S — Subjective</div><textarea id="neS" rows="3" placeholder="Patient's reported symptoms..."></textarea></div>
+    <div class="soap-section soap-o"><div class="soap-label">O — Objective</div><textarea id="neO" rows="3" placeholder="Physical exam findings..."></textarea></div>
+    <div class="soap-section soap-a"><div class="soap-label">A — Assessment</div><textarea id="neA" rows="2" placeholder="Diagnosis..."></textarea></div>
+    <div class="soap-section soap-p"><div class="soap-label">P — Plan</div><textarea id="nePl" rows="3" placeholder="Treatment plan..."></textarea></div>
+    <div class="form-grid">
+      <div class="form-group"><label>ICD-10</label><input id="neICD"></div>
+      <div class="form-group"><label>CPT</label><input id="neCPT"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-ghost" onclick="createEncounter('draft')">Save Draft</button>
+      <button class="btn btn-accent" onclick="createEncounter('signed')">✅ Sign</button>
+    </div>
+  `, true);
+}
+
+function createEncounter(status){
+  const pat=db.patients.find(p=>p.id===document.getElementById('neP').value);
+  const e={id:genId(),patientId:document.getElementById('neP').value,providerId:document.getElementById('nePv').value,practiceId:pat?pat.practiceId:db.practices[0].id,date:document.getElementById('neD').value,type:document.getElementById('neT').value,noteType:document.getElementById('neNT').value,chiefComplaint:document.getElementById('neCC').value,subjective:document.getElementById('neS').value,objective:document.getElementById('neO').value,assessment:document.getElementById('neA').value,plan:document.getElementById('nePl').value,vitals:{bp:document.getElementById('neBP').value,hr:document.getElementById('neHR').value,temp:document.getElementById('neTp').value,spo2:document.getElementById('neO2').value,weight:document.getElementById('neWt').value,height:document.getElementById('neHt').value},icd10:document.getElementById('neICD').value,cpt:document.getElementById('neCPT').value,status:status,signedAt:status==='signed'?new Date().toISOString():null};
+  if(!e.chiefComplaint){alert('Chief complaint required');return;}
+  db.encounters.push(e);saveDB();closeModal();render();
+}
+
+function showNewPrescriptionModal(patientId){
+  const patOpts=db.patients.map(p=>`<option value="${p.id}" ${p.id===patientId?'selected':''}>${p.firstName} ${p.lastName}</option>`).join('');
+  const pvOpts=db.providers.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  const medOpts=db.medications.map(m=>`<option value="${m.name}">${m.name}</option>`).join('');
+  showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>New Prescription</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Patient *</label><select id="nxP">${patOpts}</select></div>
+      <div class="form-group"><label>Prescriber *</label><select id="nxPv">${pvOpts}</select></div>
+      <div class="form-group"><label>Medication *</label><select id="nxM" onchange="updateDose()"><option value="">Select...</option>${medOpts}</select></div>
+      <div class="form-group"><label>Dose *</label><select id="nxD"><option>Select med first</option></select></div>
+      <div class="form-group"><label>Frequency *</label><select id="nxF"><option>QD</option><option>BID</option><option>TID</option><option>QHS</option><option>PRN</option></select></div>
+      <div class="form-group"><label>Quantity</label><input type="number" id="nxQ" value="30"></div>
+      <div class="form-group"><label>Refills</label><input type="number" id="nxRf" value="0"></div>
+      <div class="form-group full"><label>Sig *</label><input id="nxSig" placeholder="Take 1 tablet by mouth daily"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="createPrescription()">Write Rx</button></div>
+  `);
+}
+
+function updateDose(){const n=document.getElementById('nxM').value;const m=db.medications.find(x=>x.name===n);const s=document.getElementById('nxD');s.innerHTML=m?m.doses.map(d=>`<option>${d}</option>`).join(''):'<option>Select med</option>';}
+
+function createPrescription(){
+  const d=document.getElementById('nxD').value;const dm=d.match(/^([\d.]+)\s*(\w+)$/);
+  const rx={id:genId(),patientId:document.getElementById('nxP').value,providerId:document.getElementById('nxPv').value,medication:document.getElementById('nxM').value,dose:dm?dm[1]:d,unit:dm?dm[2]:'',frequency:document.getElementById('nxF').value,route:'Oral',quantity:+document.getElementById('nxQ').value||30,refills:+document.getElementById('nxRf').value||0,daw:false,sig:document.getElementById('nxSig').value,status:'active',writtenDate:new Date().toISOString().split('T')[0]};
+  if(!rx.medication||!rx.sig){alert('Medication and Sig required');return;}
+  db.prescriptions.push(rx);saveDB();closeModal();render();
+}
+
+function showNewLabModal(){
+  const patOpts=db.patients.map(p=>`<option value="${p.id}">${p.firstName} ${p.lastName}</option>`).join('');
+  const pvOpts=db.providers.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>New Lab Order</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Patient *</label><select id="nlP">${patOpts}</select></div>
+      <div class="form-group"><label>Provider *</label><select id="nlPv">${pvOpts}</select></div>
+      <div class="form-group"><label>Vendor</label><select id="nlV"><option>Quest Diagnostics</option><option>LabCorp</option></select></div>
+      <div class="form-group"><label>ICD-10</label><input id="nlICD"></div>
+      <div class="form-group full"><label>Tests *</label><input id="nlT" placeholder="CBC, CMP, A1C, TSH"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="createLabOrder()">Order</button></div>
+  `);
+}
+
+function createLabOrder(){
+  const l={id:genId(),patientId:document.getElementById('nlP').value,providerId:document.getElementById('nlPv').value,vendor:document.getElementById('nlV').value,tests:document.getElementById('nlT').value.split(',').map(t=>t.trim()).filter(Boolean),orderedDate:new Date().toISOString().split('T')[0],status:'pending',results:'',icd10:document.getElementById('nlICD').value};
+  if(!l.tests.length){alert('Tests required');return;}
+  db.labOrders.push(l);saveDB();closeModal();render();
+}
+
+function showNewAppointmentModal(){
+  const patOpts=db.patients.map(p=>`<option value="${p.id}">${p.firstName} ${p.lastName}</option>`).join('');
+  const pvOpts=db.providers.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>New Appointment</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Patient *</label><select id="naP">${patOpts}</select></div>
+      <div class="form-group"><label>Provider *</label><select id="naPv">${pvOpts}</select></div>
+      <div class="form-group"><label>Date *</label><input type="date" id="naD" value="${new Date().toISOString().split('T')[0]}"></div>
+      <div class="form-group"><label>Time *</label><input type="time" id="naT" value="09:00"></div>
+      <div class="form-group"><label>Duration</label><select id="naDur"><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select></div>
+      <div class="form-group"><label>Type</label><select id="naTy"><option value="follow-up">Follow-up</option><option value="new-patient">New Patient</option><option value="consult">Consult</option><option value="telehealth">Telehealth</option></select></div>
+      <div class="form-group full"><label>Reason *</label><input id="naR" placeholder="Diabetes follow-up"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="createAppointment()">Schedule</button></div>
+  `);
+}
+
+function createAppointment(){
+  const pat=db.patients.find(p=>p.id===document.getElementById('naP').value);
+  const a={id:genId(),patientId:document.getElementById('naP').value,providerId:document.getElementById('naPv').value,practiceId:pat?pat.practiceId:db.practices[0].id,date:document.getElementById('naD').value,time:document.getElementById('naT').value,duration:+document.getElementById('naDur').value,type:document.getElementById('naTy').value,reason:document.getElementById('naR').value,status:'scheduled'};
+  if(!a.reason){alert('Reason required');return;}
+  db.appointments.push(a);saveDB();closeModal();render();
+}
+
+function showNewProviderModal(){
+  showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>New Provider</h3>
+    <div class="form-grid">
+      <div class="form-group full"><label>Name *</label><input id="nvN"></div>
+      <div class="form-group"><label>NPI</label><input id="nvNp"></div>
+      <div class="form-group"><label>DEA</label><input id="nvDe"></div>
+      <div class="form-group"><label>Specialty *</label><input id="nvSp"></div>
+      <div class="form-group"><label>License</label><input id="nvLi"></div>
+      <div class="form-group"><label>Practice</label><select id="nvPr">${db.practices.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}</select></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="createProvider()">Create</button></div>
+  `);
+}
+
+function createProvider(){
+  const p={id:genId(),name:document.getElementById('nvN').value,npi:document.getElementById('nvNp').value,dea:document.getElementById('nvDe').value,specialty:document.getElementById('nvSp').value,license:document.getElementById('nvLi').value,practiceId:document.getElementById('nvPr').value,role:'provider',createdAt:new Date().toISOString()};
+  if(!p.name){alert('Name required');return;}
+  db.providers.push(p);saveDB();closeModal();render();
+}
+
+function showNewPracticeModal(){
+  showModal(`<button class="modal-close" onclick="closeModal()">✕</button><h3>New Practice</h3>
+    <div class="form-grid">
+      <div class="form-group full"><label>Name *</label><input id="nrN"></div>
+      <div class="form-group full"><label>Street</label><input id="nrSt"></div>
+      <div class="form-group"><label>City</label><input id="nrCi"></div>
+      <div class="form-group"><label>State</label><input id="nrSa"></div>
+      <div class="form-group"><label>Phone</label><input id="nrPh"></div>
+      <div class="form-group"><label>NPI</label><input id="nrNp"></div>
+      <div class="form-group"><label>Specialty *</label><input id="nrSp"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="createPractice()">Create</button></div>
+  `);
+}
+
+function createPractice(){
+  const p={id:genId(),name:document.getElementById('nrN').value,street:document.getElementById('nrSt').value,city:document.getElementById('nrCi').value,state:document.getElementById('nrSa').value,phone:document.getElementById('nrPh').value,npi:document.getElementById('nrNp').value,specialty:document.getElementById('nrSp').value,createdAt:new Date().toISOString()};
+  if(!p.name){alert('Name required');return;}
+  db.practices.push(p);saveDB();closeModal();render();
+}
+
+// Helpers
+function addPMH(id){const item=prompt('Enter medical history item:');if(!item)return;const p=db.patients.find(x=>x.id===id);if(!p.pmh)p.pmh=[];p.pmh.push(item);saveDB();render();}
+function removePMH(id,idx){const p=db.patients.find(x=>x.id===id);p.pmh.splice(idx,1);saveDB();render();}
+function addAllergy(id){const item=prompt('Enter allergy:');if(!item)return;const p=db.patients.find(x=>x.id===id);if(!p.allergies)p.allergies=[];p.allergies.push(item);saveDB();render();}
+function removeAllergy(id,idx){const p=db.patients.find(x=>x.id===id);p.allergies.splice(idx,1);saveDB();render();}
+
+function generateEncounterPDF(id){
+  const enc=db.encounters.find(e=>e.id===id);if(!enc)return;
+  const p=db.patients.find(x=>x.id===enc.patientId);const pv=db.providers.find(x=>x.id===enc.providerId);const pr=db.practices.find(x=>x.id===enc.practiceId);
+  const v=enc.vitals||{};const bmi=v.weight&&v.height?(parseFloat(v.weight)/Math.pow(parseFloat(v.height)/39.37,2)).toFixed(1):'N/A';
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Encounter — ${p?p.firstName+' '+p.lastName:''}</title>
+  <style>body{font-family:Arial,sans-serif;max-width:800px;margin:0 auto;padding:40px;font-size:12px;line-height:1.6;}h1{font-size:18px;border-bottom:2px solid #0EA5E9;padding-bottom:8px;}h2{font-size:14px;margin-top:16px;border-bottom:1px solid #ddd;padding-bottom:4px;}table{width:100%;border-collapse:collapse;margin:8px 0;}td{padding:4px 8px;border:1px solid #ddd;}.soap-label{font-weight:bold;background:#f0f8ff;padding:4px 8px;margin-top:12px;border-left:3px solid #0EA5E9;}@media print{body{padding:20px;}}</style></head>
+  <body>
+  <h1>CLINICAL ENCOUNTER — ${enc.noteType}</h1>
+  <table><tr><td><strong>Patient:</strong> ${p?p.firstName+' '+p.lastName:''}</td><td><strong>DOB:</strong> ${p?p.dob:''}</td><td><strong>Date:</strong> ${enc.date}</td></tr><tr><td colspan="3"><strong>Provider:</strong> ${pv?pv.name:''} | ${pr?pr.name:''}</td></tr></table>
+  <h2>Chief Complaint</h2><p>${enc.chiefComplaint}</p>
+  <h2>Vitals</h2><table><tr><td>BP: ${v.bp||'—'}</td><td>HR: ${v.hr||'—'}</td><td>Temp: ${v.temp||'—'}°F</td><td>SpO₂: ${v.spo2||'—'}%</td><td>Wt: ${v.weight||'—'}</td><td>BMI: ${bmi}</td></tr></table>
+  <div class="soap-label">SUBJECTIVE</div><p>${enc.subjective||'—'}</p>
+  <div class="soap-label">OBJECTIVE</div><p>${enc.objective||'—'}</p>
+  <div class="soap-label">ASSESSMENT</div><p>${enc.assessment||'—'}</p>
+  <div class="soap-label">PLAN</div><p>${enc.plan||'—'}</p>
+  <h2>Coding</h2><table><tr><td><strong>ICD-10:</strong> ${enc.icd10||'—'}</td><td><strong>CPT:</strong> ${enc.cpt||'—'}</td></tr></table>
+  <div style="margin-top:40px;border-top:2px solid #333;padding-top:16px;"><strong>Provider Signature</strong><br><br><div style="border-bottom:1px solid #333;width:300px;display:inline-block;"></div><br><strong>${pv?pv.name:''}</strong><br>${enc.status==='signed'?`<em>Electronically signed: ${enc.signedAt?new Date(enc.signedAt).toLocaleString():''}</em>`:'<em style="color:red;">UNSIGNED</em>'}</div>
+  </body></html>`;
+  const w=window.open('','_blank');w.document.write(html);w.document.close();setTimeout(()=>w.print(),500);
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+loadDB();
+updateBadges();
+render();
+</script>
+</body>
+</html>
